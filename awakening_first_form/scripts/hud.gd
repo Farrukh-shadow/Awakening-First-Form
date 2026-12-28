@@ -616,12 +616,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
-	if key == KEY_ESCAPE:
-		var campaign_system := get_tree().get_first_node_in_group("campaign_system")
-		if campaign_system != null and campaign_system.has_method("is_modal_open") and bool(campaign_system.call("is_modal_open")):
+	var campaign_system := get_tree().get_first_node_in_group("campaign_system")
+	var campaign_modal_open := campaign_system != null and campaign_system.has_method("is_modal_open") and bool(campaign_system.call("is_modal_open"))
+	if campaign_modal_open:
+		if key == KEY_ESCAPE:
 			campaign_system.call("close_modal_from_hud")
-			get_viewport().set_input_as_handled()
-			return
+		get_viewport().set_input_as_handled()
+		return
+	if key == KEY_ESCAPE:
 		if progression_overlay.visible:
 			_close_progression()
 		elif pause_overlay.visible:
