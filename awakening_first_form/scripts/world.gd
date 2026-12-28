@@ -31,13 +31,15 @@ func _ready() -> void:
 	_spawn_trees()
 	_spawn_rocks_and_stumps()
 	_create_player_and_hud()
+	# Restore the player before campaign NPCs are spawned; otherwise a loaded save
+	# could briefly create the already-absorbed dragon in the overworld.
+	_restore_saved_game_if_requested()
 	_spawn_enemies()
 	_campaign = Node2D.new()
 	_campaign.name = "CampaignSystem"
 	_campaign.set_script(CAMPAIGN_SCRIPT)
 	add_child(_campaign)
 	_campaign.call("setup", _player)
-	_restore_saved_game_if_requested()
 	_spawn_ruin_guardian()
 	_campaign.call("_refresh_village_visuals_from_save")
 
