@@ -25,3 +25,6 @@ jobs:
 
       - name: Load core scenes and their scripts
         run: godot --headless --path awakening_first_form -s res://tests/scene_smoke_test.gd
+
+      - name: Test clickable gameplay UI
+        run: godot --headless --path awakening_first_form -s res://tests/ui_click_test.gd
