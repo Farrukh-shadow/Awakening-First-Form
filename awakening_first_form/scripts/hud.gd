@@ -245,9 +245,6 @@ func _build_region_banner(root: Control) -> void:
 	region_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	region_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	region_banner.add_child(region_banner_label)
-	var fade := create_tween()
-	fade.tween_interval(3.0)
-	fade.tween_property(region_banner, "modulate:a", 0.0, 1.2)
 
 func _update_region_banner() -> void:
 	if _player == null or not is_instance_valid(region_banner_label):
