@@ -193,7 +193,7 @@ func _build_hud() -> void:
 
 	_build_skill_hotbar(root)
 
-	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар\nF взаимодействие · N печать Велдора · B поселение · V эволюция · J гримуар", 9, Color(0.73, 0.83, 0.76))
+	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар\nE собрать · F поговорить · N печать · B поселение · V эволюция · J гримуар", 9, Color(0.73, 0.83, 0.76))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.offset_left = 16
@@ -442,8 +442,8 @@ func _build_pause_overlay(root: Control) -> void:
 	root.add_child(pause_overlay)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 370)
-	_center_control(panel, 360.0, 370.0)
+	panel.custom_minimum_size = Vector2(380, 430)
+	_center_control(panel, 380.0, 430.0)
 	panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.035, 0.085, 0.067, 0.99)))
 	pause_overlay.add_child(panel)
 	var content := VBoxContainer.new()
