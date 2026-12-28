@@ -106,25 +106,37 @@ func _run_ui_click_test() -> void:
 	get_tree().quit(0)
 
 func _click_control(control: Control) -> void:
-	var click_position: Vector2 = control.get_global_rect().get_center()
+	var rect := control.get_global_rect()
+	var global_position := rect.get_center()
+	var screen_position: Vector2 = control.get_screen_transform() * (control.size * 0.5)
+	print("UI click target: ", control.get_path(), " rect=", rect, " size=", control.size,
+		" global_center=", global_position, " screen_center=", screen_position,
+		" visible=", control.is_visible_in_tree(), " disabled=", control is BaseButton and (control as BaseButton).disabled,
+		" mouse_filter=", control.get_mouse_filter_with_override(),
+		" viewport_size=", get_viewport().get_visible_rect().size)
 
 	var motion := InputEventMouseMotion.new()
-	motion.position = click_position
-	motion.global_position = click_position
+	motion.position = screen_position
+	motion.global_position = screen_position
 	get_viewport().push_input(motion)
+	await get_tree().process_frame
+	var hovered := get_viewport().gui_get_hovered_control()
+	print("GUI hovered after motion: ", hovered.get_path() if hovered != null else "<none>")
 
 	var press := InputEventMouseButton.new()
-	press.position = click_position
-	press.global_position = click_position
+	press.position = screen_position
+	press.global_position = screen_position
 	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
 	press.pressed = true
 	get_viewport().push_input(press)
 	await get_tree().process_frame
 
 	var release := InputEventMouseButton.new()
-	release.position = click_position
-	release.global_position = click_position
+	release.position = screen_position
+	release.global_position = screen_position
 	release.button_index = MOUSE_BUTTON_LEFT
+	release.button_mask = 0
 	release.pressed = false
 	get_viewport().push_input(release)
 	await get_tree().process_frame
