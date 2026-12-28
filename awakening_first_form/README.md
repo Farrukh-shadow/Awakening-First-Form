@@ -231,7 +231,11 @@ awakening_first_form/
 │   ├── items/
 │   ├── structures/
 │   └── ui/
-└── docs/
+├── docs/
+└── tests/
+    ├── scene_smoke_test.gd
+    ├── ui_click_test.tscn
+    └── location_smoke_test.tscn
 ```
 
 ## Известные ограничения
