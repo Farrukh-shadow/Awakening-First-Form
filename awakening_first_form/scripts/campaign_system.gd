@@ -332,6 +332,7 @@ func _create_hud() -> void:
 	# This CanvasLayer sits above the main HUD. It must not swallow clicks
 	# while its dialog overlay is hidden, otherwise lower-layer buttons never fire.
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 	_canvas.add_child(_root)
 	_hint = Label.new()
 	_hint.text = "F: поговорить   ·   E: собрать ресурсы   ·   B: поселение   ·   V: эволюция   ·   J: навыки"
