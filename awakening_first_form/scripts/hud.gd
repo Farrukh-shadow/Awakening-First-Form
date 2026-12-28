@@ -591,7 +591,8 @@ func _open_skills() -> void:
 func _close_progression() -> void:
 	AudioManager.play_ui_click()
 	progression_overlay.visible = false
-	get_tree().paused = false
+	if not pause_overlay.visible:
+		get_tree().paused = false
 
 func _build_game_over(root: Control) -> void:
 	game_over_panel = PanelContainer.new()
@@ -616,6 +617,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
 	if key == KEY_ESCAPE:
+		var campaign_system := get_tree().get_first_node_in_group("campaign_system")
+		if campaign_system != null and campaign_system.has_method("is_modal_open") and bool(campaign_system.call("is_modal_open")):
+			campaign_system.call("close_modal_from_hud")
+			get_viewport().set_input_as_handled()
+			return
 		if progression_overlay.visible:
 			_close_progression()
 		elif pause_overlay.visible:
@@ -644,7 +650,8 @@ func _open_pause_menu() -> void:
 
 func _close_pause_menu() -> void:
 	pause_overlay.visible = false
-	get_tree().paused = false
+	if not progression_overlay.visible:
+		get_tree().paused = false
 
 func _save_current_game() -> void:
 	var player := get_tree().get_first_node_in_group("player") as SlimePlayer
@@ -655,16 +662,26 @@ func _save_current_game() -> void:
 	save_status_label.text = "Игра сохранена!" if success else "Ошибка сохранения."
 
 func _return_to_title() -> void:
+	var player := get_tree().get_first_node_in_group("player") as SlimePlayer
+	if player != null and not SaveManager.save_game(player.export_save_data()):
+		save_status_label.text = "Не удалось сохранить игру. Повтори попытку."
+		return
 	get_tree().paused = false
 	SaveManager.load_requested = false
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	var change_error: Error = get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	if change_error != OK:
+		push_error("Не удалось вернуться в главное меню: %s" % error_string(change_error))
 
 func _quit_game() -> void:
+	var player := get_tree().get_first_node_in_group("player") as SlimePlayer
+	if player != null:
+		SaveManager.save_game(player.export_save_data())
 	get_tree().paused = false
 	get_tree().quit()
 
 func _make_menu_button(text_value: String, callback: Callable, primary: bool = false) -> Button:
 	var button := Button.new()
+	button.process_mode = Node.PROCESS_MODE_ALWAYS
 	button.text = text_value
 	button.custom_minimum_size = Vector2(0, 43)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -731,7 +748,9 @@ func _round_button_style(color: Color, border: Color, round_button: bool = false
 	return style
 
 func update_stats(level: int, current_xp: int, xp_to_next: int, health: int, max_health: int) -> void:
-	level_label.text = "УР. %02d · %s" % [level, _form_name(level).to_upper()]
+	var hero_name := _player.player_name if _player != null else "Путник"
+	level_label.text = "%s · УР. %02d" % [hero_name, level]
+	level_label.tooltip_text = _form_name(level)
 	health_label.text = "%d/%d" % [health, max_health]
 	xp_label.text = "%d/%d" % [current_xp, xp_to_next]
 	health_bar.max_value = max_health
