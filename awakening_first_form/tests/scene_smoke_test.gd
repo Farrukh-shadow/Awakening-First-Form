@@ -4,6 +4,7 @@ const SCENE_PATHS: Array[String] = [
 	"res://scenes/main_menu.tscn",
 	"res://scenes/prologue.tscn",
 	"res://scenes/main.tscn",
+	"res://scenes/crystal_cavern.tscn",
 	"res://scenes/player.tscn",
 	"res://scenes/enemy.tscn"
 ]
