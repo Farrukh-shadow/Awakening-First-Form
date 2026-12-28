@@ -1,9 +1,9 @@
 extends Node2D
 
 const DRAGON_TEXTURE: Texture2D = preload("res://assets/characters/sealed_dragon.png")
-const ELDER_TEXTURE: Texture2D = preload("res://assets/characters/elder_npc.svg")
-const MERCHANT_TEXTURE: Texture2D = preload("res://assets/characters/merchant_npc.svg")
-const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/characters/blacksmith_npc.svg")
+const ELDER_TEXTURE: Texture2D = preload("res://assets/characters/elder_npc_sheet.svg")
+const MERCHANT_TEXTURE: Texture2D = preload("res://assets/characters/merchant_npc_sheet.svg")
+const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/characters/blacksmith_npc_sheet.svg")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/structures/house.svg")
 const WORKSHOP_TEXTURE: Texture2D = preload("res://assets/structures/workshop.svg")
 const TOWER_TEXTURE: Texture2D = preload("res://assets/structures/watchtower.svg")
@@ -54,6 +54,8 @@ func _process(delta: float) -> void:
 		if idle_sprite != null:
 			var base_y: float = float(idle_sprite.get_meta("idle_base_y", idle_sprite.position.y))
 			idle_sprite.position.y = base_y + sin(_animation_clock * 2.2 + interactable.position.x * 0.01) * 1.8
+			if idle_sprite.hframes > 1:
+				idle_sprite.frame = int(_animation_clock * 2.6 + interactable.position.x * 0.004) % idle_sprite.hframes
 	for instance_id in _resource_timers.keys():
 		_resource_timers[instance_id] = float(_resource_timers[instance_id]) - delta
 		if float(_resource_timers[instance_id]) <= 0.0:
@@ -138,6 +140,8 @@ func _create_elder() -> void:
 	sprite.position = Vector2(0, -38)
 	sprite.scale = Vector2(1.05, 1.05)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.hframes = 4
+	sprite.vframes = 1
 	sprite.set_meta("idle_base_y", sprite.position.y)
 	elder.add_child(sprite)
 	var label := _world_label("СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
@@ -162,6 +166,8 @@ func _create_villager_npc(node_name: String, world_position: Vector2, texture: T
 	sprite.position = Vector2(0, -38)
 	sprite.scale = Vector2(1.05, 1.05)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.hframes = 4
+	sprite.vframes = 1
 	sprite.set_meta("idle_base_y", sprite.position.y)
 	npc.add_child(sprite)
 	var label := _world_label(display_name, Color(0.86, 0.92, 0.99), 9)
