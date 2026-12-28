@@ -237,6 +237,11 @@ func _perform_attack() -> void:
 			if direction_to_enemy.dot(last_direction) >= ATTACK_CONE_DOT:
 				enemy.take_damage(damage)
 
+func use_active_skill(slot: int) -> void:
+	if not _is_alive:
+		return
+	_cast_active_skill(slot)
+
 func _cast_active_skill(slot: int) -> void:
 	if slot < 0 or slot >= _skill_cooldowns.size() or _skill_cooldowns[slot] > 0.0:
 		return
