@@ -31,3 +31,6 @@ jobs:
 
       - name: Instantiate and validate Crystal Grotto
         run: godot --headless --path awakening_first_form res://tests/location_smoke_test.tscn
+
+      - name: Validate villagers and merchant quest
+        run: godot --headless --path awakening_first_form res://tests/settlement_smoke_test.tscn
