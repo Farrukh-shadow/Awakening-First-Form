@@ -83,6 +83,12 @@ func _draw() -> void:
 		draw_circle(cave_exit_point, 4.2, Color(1.0, 0.78, 0.36, 1.0))
 		draw_circle(cave_exit_point, 1.7, Color(0.16, 0.10, 0.04, 1.0))
 
+		var guardian_point: Vector2 = _world_to_map(Vector2(2360, 820), map_rect)
+		draw_circle(guardian_point, 5.2, Color(0.95, 0.43, 0.64, 1.0))
+		draw_circle(guardian_point, 2.2, Color(0.24, 0.055, 0.16, 1.0))
+		draw_line(guardian_point + Vector2(-4, 0), guardian_point + Vector2(4, 0), Color(1.0, 0.85, 0.94, 1.0), 1.2)
+		draw_line(guardian_point + Vector2(0, -4), guardian_point + Vector2(0, 4), Color(1.0, 0.85, 0.94, 1.0), 1.2)
+
 		if player != null and is_instance_valid(player):
 			var cave_player_point: Vector2 = _world_to_map(player.global_position, map_rect)
 			draw_circle(cave_player_point, 5.0, Color(0.02, 0.08, 0.13, 0.9))
@@ -140,6 +146,12 @@ func _draw() -> void:
 	var ruins_point := _world_to_map(Vector2(2480, 1030), map_rect)
 	draw_circle(ruins_point, 4.2, Color(0.78, 0.61, 1.0, 1.0))
 	draw_circle(ruins_point, 1.8, Color(0.18, 0.10, 0.29, 1.0))
+
+	var portal_point := _world_to_map(Vector2(2700, 800), map_rect)
+	draw_circle(portal_point, 5.0, Color(0.24, 0.82, 1.0, 1.0))
+	draw_circle(portal_point, 2.0, Color(0.06, 0.18, 0.34, 1.0))
+	draw_line(portal_point + Vector2(-3, -3), portal_point + Vector2(3, 3), Color(0.90, 0.98, 1.0, 1.0), 1.2)
+	draw_line(portal_point + Vector2(-3, 3), portal_point + Vector2(3, -3), Color(0.90, 0.98, 1.0, 1.0), 1.2)
 
 	if player != null and is_instance_valid(player):
 		var player_point := _world_to_map(player.global_position, map_rect)
