@@ -3,6 +3,7 @@ extends Control
 const WORLD_SIZE := Vector2(3072.0, 1800.0)
 
 var player: Node2D
+var location_mode: String = "forest"
 var _refresh_clock: float = 0.0
 
 func _ready() -> void:
@@ -12,6 +13,10 @@ func _ready() -> void:
 
 func set_player(player_ref: Node2D) -> void:
 	player = player_ref
+	queue_redraw()
+
+func set_location_mode(mode: String) -> void:
+	location_mode = mode
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -43,6 +48,46 @@ func _draw() -> void:
 	draw_polyline(PackedVector2Array([
 		field[0], field[1], field[2], field[3], field[0]
 	]), Color(0.43, 0.70, 0.48, 0.95), 1.4, true)
+
+	if location_mode == "crystal_cavern":
+		draw_colored_polygon(field, Color(0.055, 0.10, 0.19, 1.0))
+		draw_polyline(PackedVector2Array([
+			field[0], field[1], field[2], field[3], field[0]
+		]), Color(0.29, 0.62, 0.83, 0.95), 1.4, true)
+
+		var cavern_path_world := PackedVector2Array([
+			Vector2(1536, 1380), Vector2(1510, 1200), Vector2(1410, 1040),
+			Vector2(1536, 900), Vector2(1710, 760), Vector2(1920, 650),
+			Vector2(2250, 520)
+		])
+		var cavern_path := PackedVector2Array()
+		for path_point: Vector2 in cavern_path_world:
+			cavern_path.append(_world_to_map(path_point, map_rect))
+		draw_polyline(cavern_path, Color(0.22, 0.55, 0.83, 0.9), 3.2, true)
+		draw_polyline(cavern_path, Color(0.62, 0.89, 1.0, 0.85), 1.0, true)
+
+		var cave_crystals := [
+			Vector2(840, 1010), Vector2(1240, 570), Vector2(1860, 1240),
+			Vector2(2260, 820), Vector2(2300, 500), Vector2(1030, 1430),
+			Vector2(2020, 380)
+		]
+		for crystal_world: Vector2 in cave_crystals:
+			var crystal_point: Vector2 = _world_to_map(crystal_world, map_rect)
+			draw_colored_polygon(PackedVector2Array([
+				crystal_point + Vector2(0, -4), crystal_point + Vector2(3, 0),
+				crystal_point + Vector2(0, 4), crystal_point + Vector2(-3, 0)
+			]), Color(0.49, 0.83, 1.0, 0.95))
+			draw_circle(crystal_point, 1.1, Color(0.87, 0.98, 1.0, 1.0))
+
+		var cave_exit_point: Vector2 = _world_to_map(Vector2(1536, 1500), map_rect)
+		draw_circle(cave_exit_point, 4.2, Color(1.0, 0.78, 0.36, 1.0))
+		draw_circle(cave_exit_point, 1.7, Color(0.16, 0.10, 0.04, 1.0))
+
+		if player != null and is_instance_valid(player):
+			var cave_player_point: Vector2 = _world_to_map(player.global_position, map_rect)
+			draw_circle(cave_player_point, 5.0, Color(0.02, 0.08, 0.13, 0.9))
+			draw_circle(cave_player_point, 3.1, Color(0.48, 0.94, 1.0, 1.0))
+		return
 
 	# Small forest clearings and a winding trail.
 	var clearings := [
