@@ -462,7 +462,9 @@ func _build_pause_overlay(root: Control) -> void:
 	content.add_child(hint)
 	content.add_child(_make_menu_button("ПРОДОЛЖИТЬ", _close_pause_menu, true))
 	content.add_child(_make_menu_button("СОХРАНИТЬ ИГРУ", _save_current_game))
-	content.add_child(_make_menu_button("НАСТРОЙКИ", _open_game_settings))
+	var settings_button := _make_menu_button("НАСТРОЙКИ", _open_game_settings)
+	settings_button.name = "PauseSettingsButton"
+	content.add_child(settings_button)
 	content.add_child(_make_menu_button("В ГЛАВНОЕ МЕНЮ", _return_to_title))
 	content.add_child(_make_menu_button("ВЫЙТИ ИЗ ИГРЫ", _quit_game))
 	save_status_label = _new_label("", 12, Color(0.63, 0.94, 0.72))
