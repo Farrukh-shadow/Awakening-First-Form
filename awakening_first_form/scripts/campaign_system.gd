@@ -1,6 +1,13 @@
 extends Node2D
 
 const DRAGON_TEXTURE: Texture2D = preload("res://assets/characters/sealed_dragon.png")
+const ELDER_TEXTURE: Texture2D = preload("res://assets/characters/elder_npc.svg")
+const MERCHANT_TEXTURE: Texture2D = preload("res://assets/characters/merchant_npc.svg")
+const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/characters/blacksmith_npc.svg")
+const HOUSE_TEXTURE: Texture2D = preload("res://assets/structures/house.svg")
+const WORKSHOP_TEXTURE: Texture2D = preload("res://assets/structures/workshop.svg")
+const TOWER_TEXTURE: Texture2D = preload("res://assets/structures/watchtower.svg")
+const TOWN_HALL_TEXTURE: Texture2D = preload("res://assets/structures/town_hall.svg")
 
 var player: SlimePlayer
 var _canvas: CanvasLayer
@@ -20,6 +27,7 @@ var _dialogue_title: String = "ВЕЛДОР · ДРЕВНИЙ ДРАКОН"
 var _village_visuals: Array[Node2D] = []
 var _notification_timer: float = 0.0
 var _notification: Label
+var _animation_clock: float = 0.0
 
 func setup(player_ref: SlimePlayer) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -36,6 +44,14 @@ func setup(player_ref: SlimePlayer) -> void:
 		call_deferred("_start_intro")
 
 func _process(delta: float) -> void:
+	_animation_clock += delta
+	for interactable in _interactables:
+		if not is_instance_valid(interactable):
+			continue
+		var idle_sprite := interactable.get_node_or_null("Sprite2D") as Sprite2D
+		if idle_sprite != null:
+			var base_y: float = float(idle_sprite.get_meta("idle_base_y", idle_sprite.position.y))
+			idle_sprite.position.y = base_y + sin(_animation_clock * 2.2 + interactable.position.x * 0.01) * 1.8
 	for instance_id in _resource_timers.keys():
 		_resource_timers[instance_id] = float(_resource_timers[instance_id]) - delta
 		if float(_resource_timers[instance_id]) <= 0.0:
@@ -111,23 +127,43 @@ func _create_elder() -> void:
 	elder.z_index = 2
 	elder.add_to_group("campaign_interactables")
 	elder.set_meta("interact_type", "elder")
-	var body := Polygon2D.new()
-	body.polygon = PackedVector2Array([Vector2(-12, -3), Vector2(-10, -26), Vector2(0, -34), Vector2(10, -26), Vector2(12, -3), Vector2(0, 4)])
-	body.color = Color(0.48, 0.33, 0.22)
-	elder.add_child(body)
-	var head := Polygon2D.new()
-	head.polygon = PackedVector2Array([Vector2(-8, -31), Vector2(-7, -43), Vector2(0, -48), Vector2(8, -42), Vector2(8, -31), Vector2(0, -27)])
-	head.color = Color(0.91, 0.72, 0.52)
-	elder.add_child(head)
-	var hat := Polygon2D.new()
-	hat.polygon = PackedVector2Array([Vector2(-13, -40), Vector2(0, -62), Vector2(14, -40)])
-	hat.color = Color(0.25, 0.43, 0.33)
-	elder.add_child(hat)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite2D"
+	sprite.texture = ELDER_TEXTURE
+	sprite.position = Vector2(0, -38)
+	sprite.scale = Vector2(1.05, 1.05)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.set_meta("idle_base_y", sprite.position.y)
+	elder.add_child(sprite)
 	var label := _world_label("СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
-	label.position = Vector2(-52, -78)
+	label.position = Vector2(-54, -90)
 	elder.add_child(label)
 	add_child(elder)
 	_interactables.append(elder)
+
+	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "ТОРГОВЕЦ", "merchant")
+	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "КУЗНЕЦ", "blacksmith")
+
+func _create_villager_npc(node_name: String, world_position: Vector2, texture: Texture2D, display_name: String, interaction_type: String) -> void:
+	var npc := Node2D.new()
+	npc.name = node_name
+	npc.position = world_position
+	npc.z_index = 2
+	npc.add_to_group("campaign_interactables")
+	npc.set_meta("interact_type", interaction_type)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite2D"
+	sprite.texture = texture
+	sprite.position = Vector2(0, -38)
+	sprite.scale = Vector2(1.05, 1.05)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.set_meta("idle_base_y", sprite.position.y)
+	npc.add_child(sprite)
+	var label := _world_label(display_name, Color(0.86, 0.92, 0.99), 9)
+	label.position = Vector2(-44, -90)
+	npc.add_child(label)
+	add_child(npc)
+	_interactables.append(npc)
 
 func _create_gathering_nodes() -> void:
 	var nodes: Array[Dictionary] = [
@@ -334,6 +370,10 @@ func _interact_nearest() -> void:
 			_talk_to_dragon()
 		"elder":
 			_talk_to_elder()
+		"merchant":
+			_talk_to_merchant()
+		"blacksmith":
+			_talk_to_blacksmith()
 		"wood":
 			_gather_node(best, "wood", "Древесина")
 		"stone":
@@ -439,6 +479,18 @@ func _talk_to_elder() -> void:
 	_modal_content.add_child(_make_label("Если мы хотим выжить, нам нужно место, где можно укрыться. Собирай брёвна и камень в лесу. Нажми B, чтобы открыть строительство. Каждый новый дом привлечёт жителей, а мастерская позволит поселению расти.", 15))
 	_modal_content.add_child(_make_button("ПОНЯТНО", _close_modal, false))
 
+func _talk_to_merchant() -> void:
+	_show_modal("ТОРГОВЕЦ · МИРА")
+	_modal_content.add_child(_make_label("Добро пожаловать! Я собираю припасы для будущего поселения. Когда здесь появятся мастерская и безопасная дорога, мы откроем настоящий рынок. Пока осмотрись и помоги нам подготовить деревню.", 15))
+	_modal_content.add_child(_make_label("Подсказка: материалы можно собирать в лесу клавишей F рядом с брёвнами и камнями.", 12, Color(0.65, 0.86, 0.93)))
+	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
+func _talk_to_blacksmith() -> void:
+	_show_modal("КУЗНЕЦ · БРОНН")
+	_modal_content.add_child(_make_label("Я смогу ковать снаряжение, когда поселение обзаведётся мастерской. Принеси древесину и камень, а ещё поищи древние ядра в руинах. Без них хорошее оружие не создать.", 15))
+	_modal_content.add_child(_make_label("Первый страж руин охраняет древнее ядро. Подготовься перед тем, как идти на восток.", 12, Color(0.87, 0.77, 0.62)))
+	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
 func _open_settlement() -> void:
 	if player == null:
 		return
@@ -487,6 +539,8 @@ func _building_title(kind: String) -> String:
 			return "Мастерская"
 		"tower":
 			return "Сторожевая башня"
+		"town_hall":
+			return "Ратуша"
 	return kind
 
 func _settlement_tier() -> String:
@@ -514,35 +568,47 @@ func _refresh_village_visuals() -> void:
 		_add_building_visual("workshop", base + Vector2(310, 18))
 	if player.has_watchtower:
 		_add_building_visual("tower", base + Vector2(385, -35))
+	if player.has_camp and player.house_count >= 3 and player.has_workshop and player.has_watchtower:
+		_add_building_visual("town_hall", base + Vector2(480, 55))
 
 func _add_building_visual(kind: String, position_value: Vector2) -> void:
 	var building := Node2D.new()
 	building.position = position_value
 	building.z_index = 2
 	if kind == "camp":
+		var shadow := Polygon2D.new()
+		shadow.polygon = PackedVector2Array([Vector2(-25, 8), Vector2(-18, -1), Vector2(18, -1), Vector2(25, 8), Vector2(16, 13), Vector2(-16, 13)])
+		shadow.color = Color(0.04, 0.07, 0.08, 0.75)
+		building.add_child(shadow)
+		var log_a := Polygon2D.new()
+		log_a.polygon = PackedVector2Array([Vector2(-18, 7), Vector2(-9, -1), Vector2(14, 7), Vector2(7, 13)])
+		log_a.color = Color(0.34, 0.20, 0.13)
+		building.add_child(log_a)
 		var flame := Polygon2D.new()
-		flame.polygon = PackedVector2Array([Vector2(-10,4), Vector2(-8,-12), Vector2(0,-27), Vector2(8,-12), Vector2(10,4)])
-		flame.color = Color(1.0, 0.55, 0.18)
+		flame.polygon = PackedVector2Array([Vector2(-10, 4), Vector2(-9, -12), Vector2(-2, -24), Vector2(2, -10), Vector2(10, 2), Vector2(4, 9), Vector2(-5, 9)])
+		flame.color = Color(1.0, 0.48, 0.12)
 		building.add_child(flame)
-		var base := Polygon2D.new()
-		base.polygon = PackedVector2Array([Vector2(-22,8), Vector2(-15,0), Vector2(15,0), Vector2(22,8)])
-		base.color = Color(0.28,0.20,0.15)
-		building.add_child(base)
+		var core := Polygon2D.new()
+		core.polygon = PackedVector2Array([Vector2(-3, 5), Vector2(-1, -8), Vector2(4, 3)])
+		core.color = Color(1.0, 0.88, 0.42)
+		building.add_child(core)
 	else:
-		var body := Polygon2D.new()
-		body.polygon = PackedVector2Array([Vector2(-25,0), Vector2(-25,-40), Vector2(25,-40), Vector2(25,0)])
-		body.color = Color(0.48,0.31,0.20) if kind != "tower" else Color(0.42,0.48,0.57)
-		building.add_child(body)
-		var roof := Polygon2D.new()
-		roof.polygon = PackedVector2Array([Vector2(-32,-38), Vector2(0,-66), Vector2(32,-38)])
-		roof.color = Color(0.26,0.24,0.35) if kind != "workshop" else Color(0.28,0.40,0.43)
-		building.add_child(roof)
-		var door := Polygon2D.new()
-		door.polygon = PackedVector2Array([Vector2(-6,0), Vector2(-6,-24), Vector2(6,-24), Vector2(6,0)])
-		door.color = Color(0.20,0.12,0.09)
-		building.add_child(door)
-	var label := _world_label(_building_title(kind), Color(0.93,0.92,0.79), 9)
-	label.position = Vector2(-48, -83 if kind != "camp" else -38)
+		var building_texture: Texture2D = HOUSE_TEXTURE
+		match kind:
+			"workshop":
+				building_texture = WORKSHOP_TEXTURE
+			"tower":
+				building_texture = TOWER_TEXTURE
+			"town_hall":
+				building_texture = TOWN_HALL_TEXTURE
+		var sprite := Sprite2D.new()
+		sprite.texture = building_texture
+		sprite.position = Vector2(0, -36)
+		sprite.scale = Vector2(0.82, 0.82) if kind != "town_hall" else Vector2(0.96, 0.96)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		building.add_child(sprite)
+	var label := _world_label(_building_title(kind), Color(0.95, 0.93, 0.82), 9)
+	label.position = Vector2(-56, -112 if kind != "camp" else -42)
 	building.add_child(label)
 	add_child(building)
 	_village_visuals.append(building)
