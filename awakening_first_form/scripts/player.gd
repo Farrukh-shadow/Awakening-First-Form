@@ -26,6 +26,8 @@ var player_name: String = "Путник"
 var dragon_absorbed: bool = false
 var world_location: String = "forest"
 var return_position: Vector2 = Vector2(2600.0, 950.0)
+var world_time_seconds: float = 80.0
+var market_supply_quest: int = 0
 var level: int = 1
 var current_xp: int = 0
 var xp_to_next: int = 30
@@ -475,6 +477,8 @@ func export_save_data() -> Dictionary:
 		"dragon_absorbed": dragon_absorbed,
 		"world_location": world_location,
 		"return_position": [return_position.x, return_position.y],
+		"world_time_seconds": world_time_seconds,
+		"market_supply_quest": market_supply_quest,
 		"great_sage_unlocked": great_sage_unlocked,
 		"predator_unlocked": predator_unlocked,
 		"gluttony_unlocked": gluttony_unlocked,
@@ -526,6 +530,8 @@ func import_save_data(data: Dictionary) -> void:
 	var saved_return_position: Variant = data.get("return_position", [])
 	if saved_return_position is Array and saved_return_position.size() >= 2:
 		return_position = Vector2(float(saved_return_position[0]), float(saved_return_position[1]))
+	world_time_seconds = fposmod(maxf(0.0, float(data.get("world_time_seconds", 80.0))), 240.0)
+	market_supply_quest = clampi(int(data.get("market_supply_quest", 0)), 0, 2)
 	great_sage_unlocked = bool(data.get("great_sage_unlocked", false))
 	predator_unlocked = bool(data.get("predator_unlocked", false))
 	gluttony_unlocked = bool(data.get("gluttony_unlocked", false))
