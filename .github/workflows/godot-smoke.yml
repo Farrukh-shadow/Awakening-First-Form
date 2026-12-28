@@ -1,0 +1,27 @@
+name: Godot 4.8 project check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  import-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 (standard build)
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+
+      - name: Import project resources
+        run: godot --headless --editor --path awakening_first_form --quit
+
+      - name: Load core scenes and their scripts
+        run: godot --headless --path awakening_first_form -s res://tests/scene_smoke_test.gd
