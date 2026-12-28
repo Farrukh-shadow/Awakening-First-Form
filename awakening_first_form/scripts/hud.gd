@@ -10,10 +10,16 @@ var stamina_label: Label
 var status_label: Label
 var skill_slot_labels: Array[TextureRect] = []
 var skill_slot_cooldown_labels: Array[Label] = []
-var skill_slot_panels: Array[PanelContainer] = []
+var skill_slot_panels: Array[Button] = []
 var game_over_panel: PanelContainer
 var pause_overlay: ColorRect
 var progression_overlay: ColorRect
+var settings_overlay: ColorRect
+var _settings_volume_slider: HSlider
+var _settings_volume_value: Label
+var _settings_fullscreen_check: CheckBox
+var _settings_resolution_picker: OptionButton
+var _settings_feedback: Label
 var save_status_label: Label
 var progression_content: VBoxContainer
 var progression_title: Label
@@ -33,6 +39,7 @@ const UI_ICON_SKILL_TREE: Texture2D = preload("res://assets/ui/skill_tree.png")
 const UI_ICON_MENU: Texture2D = preload("res://assets/ui/menu_icon.png")
 const UI_ICON_PORTRAIT: Texture2D = preload("res://assets/ui/slime_portrait.png")
 const UI_SKILL_ICONS: Array[Texture2D] = [UI_ICON_WATER, UI_ICON_BURST, UI_ICON_SHIELD]
+const SETTINGS_RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900)]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -199,6 +206,7 @@ func _build_hud() -> void:
 	_build_game_over(root)
 	_build_pause_overlay(root)
 	_build_progression_overlay(root)
+	_build_settings_overlay(root)
 	_refresh_hud_badges()
 
 func _build_region_banner(root: Control) -> void:
@@ -291,9 +299,12 @@ func _build_skill_hotbar(root: Control) -> void:
 	var skill_names := ["Водный импульс", "Волна слизи", "Пузырный щит"]
 	var skill_hints := ["Снаряд по направлению курсора · перезарядка 3 сек.", "Круговая волна и отбрасывание врагов · 7 сек.", "Снижает получаемый урон на 65% · 12 сек."]
 	for i in range(3):
-		var panel := PanelContainer.new()
+		var panel := Button.new()
+		panel.process_mode = Node.PROCESS_MODE_ALWAYS
+		panel.text = ""
 		panel.custom_minimum_size = Vector2(66, 66)
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel.focus_mode = Control.FOCUS_ALL
 		var panel_style := _make_panel_style(Color(0.018, 0.055, 0.075, 0.94))
 		panel_style.border_color = Color(0.30, 0.64, 0.76, 0.95)
 		panel_style.set_border_width_all(1)
@@ -302,9 +313,12 @@ func _build_skill_hotbar(root: Control) -> void:
 		panel_style.content_margin_right = 2
 		panel_style.content_margin_top = 2
 		panel_style.content_margin_bottom = 2
-		panel.add_theme_stylebox_override("panel", panel_style)
-		panel.tooltip_text = "%s\n%s\nКлавиша %d" % [skill_names[i], skill_hints[i], i + 1]
+		panel.add_theme_stylebox_override("normal", panel_style)
+		panel.add_theme_stylebox_override("hover", _round_button_style(Color(0.08, 0.20, 0.25, 1.0), Color(0.55, 0.88, 1.0)))
+		panel.add_theme_stylebox_override("pressed", _round_button_style(Color(0.03, 0.12, 0.18, 1.0), Color(0.35, 0.72, 0.94)))
+		panel.tooltip_text = "%s\n%s\nКлавиша %d · нажми мышью" % [skill_names[i], skill_hints[i], i + 1]
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.pressed.connect(_use_hotbar_skill.bind(i))
 		hotbar.add_child(panel)
 		skill_slot_panels.append(panel)
 
@@ -356,6 +370,12 @@ func _build_skill_hotbar(root: Control) -> void:
 		cooldown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot_content.add_child(cooldown)
 		skill_slot_cooldown_labels.append(cooldown)
+
+func _use_hotbar_skill(slot: int) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player") as SlimePlayer
+	if _player != null and _player.has_method("use_active_skill"):
+		_player.use_active_skill(slot)
 
 func update_stamina(current_stamina: float, max_stamina: float, sprinting: bool) -> void:
 	if stamina_bar == null:
@@ -437,11 +457,111 @@ func _build_pause_overlay(root: Control) -> void:
 	content.add_child(hint)
 	content.add_child(_make_menu_button("ПРОДОЛЖИТЬ", _close_pause_menu, true))
 	content.add_child(_make_menu_button("СОХРАНИТЬ ИГРУ", _save_current_game))
+	content.add_child(_make_menu_button("НАСТРОЙКИ", _open_game_settings))
 	content.add_child(_make_menu_button("В ГЛАВНОЕ МЕНЮ", _return_to_title))
 	content.add_child(_make_menu_button("ВЫЙТИ ИЗ ИГРЫ", _quit_game))
 	save_status_label = _new_label("", 12, Color(0.63, 0.94, 0.72))
 	save_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(save_status_label)
+
+func _build_settings_overlay(root: Control) -> void:
+	settings_overlay = ColorRect.new()
+	settings_overlay.name = "SettingsOverlay"
+	settings_overlay.color = Color(0.008, 0.025, 0.021, 0.90)
+	settings_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	settings_overlay.visible = false
+	settings_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	settings_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	root.add_child(settings_overlay)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 360)
+	_center_control(panel, 460.0, 360.0)
+	panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.025, 0.075, 0.058, 0.99)))
+	settings_overlay.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 13)
+	panel.add_child(content)
+
+	var title := _new_label("НАСТРОЙКИ ИГРЫ", 25, Color(0.76, 0.97, 0.82))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(title)
+
+	var settings := SaveManager.get_settings()
+	content.add_child(_new_label("ГРОМКОСТЬ", 13, Color(0.89, 0.95, 0.88)))
+	var volume_row := HBoxContainer.new()
+	volume_row.add_theme_constant_override("separation", 10)
+	content.add_child(volume_row)
+	_settings_volume_slider = HSlider.new()
+	_settings_volume_slider.process_mode = Node.PROCESS_MODE_ALWAYS
+	_settings_volume_slider.min_value = 0.0
+	_settings_volume_slider.max_value = 1.0
+	_settings_volume_slider.step = 0.01
+	_settings_volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_volume_slider.value = float(settings.get("master_volume", 0.8))
+	volume_row.add_child(_settings_volume_slider)
+	_settings_volume_value = _new_label("%d%%" % roundi(_settings_volume_slider.value * 100.0), 13, Color(0.83, 0.94, 0.84))
+	_settings_volume_value.custom_minimum_size.x = 48
+	volume_row.add_child(_settings_volume_value)
+	_settings_volume_slider.value_changed.connect(_on_game_volume_changed)
+
+	_settings_fullscreen_check = CheckBox.new()
+	_settings_fullscreen_check.process_mode = Node.PROCESS_MODE_ALWAYS
+	_settings_fullscreen_check.text = "Полноэкранный режим"
+	_settings_fullscreen_check.button_pressed = bool(settings.get("fullscreen", false))
+	_settings_fullscreen_check.add_theme_color_override("font_color", Color(0.91, 0.96, 0.90))
+	_settings_fullscreen_check.toggled.connect(_persist_game_settings)
+	content.add_child(_settings_fullscreen_check)
+
+	content.add_child(_new_label("РАЗРЕШЕНИЕ", 13, Color(0.89, 0.95, 0.88)))
+	_settings_resolution_picker = OptionButton.new()
+	_settings_resolution_picker.process_mode = Node.PROCESS_MODE_ALWAYS
+	_settings_resolution_picker.custom_minimum_size.y = 40
+	for resolution in SETTINGS_RESOLUTIONS:
+		_settings_resolution_picker.add_item("%d × %d" % [resolution.x, resolution.y])
+	_settings_resolution_picker.select(_find_game_resolution(
+		int(settings.get("window_width", 1280)),
+		int(settings.get("window_height", 720))
+	))
+	_settings_resolution_picker.item_selected.connect(_persist_game_settings)
+	content.add_child(_settings_resolution_picker)
+
+	_settings_feedback = _new_label("Изменения сохраняются автоматически.", 12, Color(0.66, 0.91, 0.72))
+	_settings_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(_settings_feedback)
+	content.add_child(_make_menu_button("ГОТОВО", _close_game_settings, true))
+
+func _find_game_resolution(width: int, height: int) -> int:
+	for index in SETTINGS_RESOLUTIONS.size():
+		if SETTINGS_RESOLUTIONS[index] == Vector2i(width, height):
+			return index
+	return 1
+
+func _on_game_volume_changed(value: float) -> void:
+	_settings_volume_value.text = "%d%%" % roundi(value * 100.0)
+	_persist_game_settings()
+
+func _persist_game_settings(_value: Variant = null) -> void:
+	if not is_instance_valid(_settings_volume_slider):
+		return
+	var resolution := SETTINGS_RESOLUTIONS[_settings_resolution_picker.selected]
+	var saved := SaveManager.save_settings(
+		_settings_volume_slider.value,
+		_settings_fullscreen_check.button_pressed,
+		resolution.x,
+		resolution.y
+	)
+	_settings_feedback.text = "Настройки сохранены." if saved else "Не удалось сохранить настройки."
+
+func _open_game_settings() -> void:
+	settings_overlay.visible = true
+	get_tree().paused = true
+
+func _close_game_settings() -> void:
+	settings_overlay.visible = false
+	if not pause_overlay.visible and not progression_overlay.visible:
+		get_tree().paused = false
 
 func _build_progression_overlay(root: Control) -> void:
 	progression_overlay = ColorRect.new()
@@ -624,20 +744,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if key == KEY_ESCAPE:
-		if progression_overlay.visible:
+		if settings_overlay.visible:
+			_close_game_settings()
+		elif progression_overlay.visible:
 			_close_progression()
 		elif pause_overlay.visible:
 			_close_pause_menu()
 		else:
 			_open_pause_menu()
 		get_viewport().set_input_as_handled()
-	elif key == KEY_I and not pause_overlay.visible:
+	elif key == KEY_I and not pause_overlay.visible and not settings_overlay.visible:
 		if progression_overlay.visible:
 			_close_progression()
 		else:
 			_open_inventory()
 		get_viewport().set_input_as_handled()
-	elif key == KEY_K and not pause_overlay.visible:
+	elif key == KEY_K and not pause_overlay.visible and not settings_overlay.visible:
 		if progression_overlay.visible:
 			_close_progression()
 		else:
@@ -645,7 +767,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _open_pause_menu() -> void:
-	if pause_overlay.visible or progression_overlay.visible:
+	if pause_overlay.visible or progression_overlay.visible or settings_overlay.visible:
 		return
 	pause_overlay.visible = true
 	get_tree().paused = true
