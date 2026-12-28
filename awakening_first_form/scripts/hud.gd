@@ -28,6 +28,7 @@ var _progression_tab: String = "inventory"
 var inventory_badge: Label
 var skill_points_badge: Label
 var region_banner: PanelContainer
+var region_banner_label: Label
 var _status_tween: Tween
 var _displayed_level: int = 0
 
@@ -47,6 +48,7 @@ func _ready() -> void:
 
 func set_player(player: SlimePlayer) -> void:
 	_player = player
+	_update_region_banner()
 	if not _player.progression_changed.is_connected(_on_progression_changed):
 		_player.progression_changed.connect(_on_progression_changed)
 	if not _player.stamina_changed.is_connected(update_stamina):
@@ -232,13 +234,23 @@ func _build_region_banner(root: Control) -> void:
 	region_banner.add_theme_stylebox_override("panel", style)
 	region_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(region_banner)
-	var title := _new_label("ЗЕЛЁНЫЙ ПРЕДЕЛ", 13, Color(0.86, 0.96, 0.76))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	region_banner.add_child(title)
+	region_banner_label = _new_label("ЗЕЛЁНЫЙ ПРЕДЕЛ", 13, Color(0.86, 0.96, 0.76))
+	region_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	region_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	region_banner.add_child(region_banner_label)
 	var fade := create_tween()
 	fade.tween_interval(3.0)
 	fade.tween_property(region_banner, "modulate:a", 0.0, 1.2)
+
+func _update_region_banner() -> void:
+	if _player == null or not is_instance_valid(region_banner_label):
+		return
+	if _player.world_location == "crystal_cavern":
+		region_banner_label.text = "КРИСТАЛЬНЫЙ ГРОТ"
+		region_banner_label.add_theme_color_override("font_color", Color(0.73, 0.91, 1.0))
+	else:
+		region_banner_label.text = "ЗЕЛЁНЫЙ ПРЕДЕЛ"
+		region_banner_label.add_theme_color_override("font_color", Color(0.86, 0.96, 0.76))
 
 func _make_count_badge(root: Control, top_right_offset: Vector2, initial_text: String, badge_color: Color) -> Label:
 	var badge := _new_label(initial_text, 9, Color(0.08, 0.10, 0.08))
