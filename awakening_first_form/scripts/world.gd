@@ -4,11 +4,11 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy.tscn")
 const HUD_SCRIPT: Script = preload("res://scripts/hud.gd")
 const CAMPAIGN_SCRIPT: Script = preload("res://scripts/campaign_system.gd")
-const GROUND_TEXTURE: Texture2D = preload("res://assets/environment/forest_ground_large.png")
+const GROUND_TEXTURE: Texture2D = preload("res://assets/environment/forest_ground_v070.svg")
 const TREE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/environment/tree_1.png"),
-	preload("res://assets/environment/tree_2.png"),
-	preload("res://assets/environment/tree_3.png")
+	preload("res://assets/environment/tree_oak_v070.svg"),
+	preload("res://assets/environment/tree_pine_v070.svg"),
+	preload("res://assets/environment/tree_blossom_v070.svg")
 ]
 
 const WORLD_SIZE := Vector2(3072.0, 1800.0)
@@ -181,9 +181,9 @@ func _spawn_trees() -> void:
 		tree.z_index = 0
 		var tree_sprite := Sprite2D.new()
 		tree_sprite.texture = TREE_TEXTURES[_rng.randi_range(0, TREE_TEXTURES.size() - 1)]
-		tree_sprite.position = Vector2(0, -47)
+		tree_sprite.position = Vector2(0, -34)
 		tree_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tree_sprite.scale = Vector2.ONE * _rng.randf_range(0.88, 1.14)
+		tree_sprite.scale = Vector2.ONE * _rng.randf_range(0.72, 0.98)
 		tree.add_child(tree_sprite)
 		var body := StaticBody2D.new()
 		body.collision_layer = 1
