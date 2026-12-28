@@ -8,6 +8,7 @@ const HOUSE_TEXTURE: Texture2D = preload("res://assets/structures/house.svg")
 const WORKSHOP_TEXTURE: Texture2D = preload("res://assets/structures/workshop.svg")
 const TOWER_TEXTURE: Texture2D = preload("res://assets/structures/watchtower.svg")
 const TOWN_HALL_TEXTURE: Texture2D = preload("res://assets/structures/town_hall.svg")
+const MINIMAP_SCRIPT: Script = preload("res://scripts/minimap.gd")
 
 var player: SlimePlayer
 var _canvas: CanvasLayer
@@ -86,6 +87,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	match key:
 		KEY_F:
 			_interact_nearest()
+			get_viewport().set_input_as_handled()
+		KEY_E:
+			_gather_nearest()
 			get_viewport().set_input_as_handled()
 		KEY_N:
 			if player != null and player.dragon_absorbed:
@@ -175,7 +179,10 @@ func _create_gathering_nodes() -> void:
 		{"kind":"stone", "pos":Vector2(1200, 690), "amount":3},
 		{"kind":"stone", "pos":Vector2(2010, 1390), "amount":3},
 		{"kind":"stone", "pos":Vector2(2370, 980), "amount":3},
-		{"kind":"stone", "pos":Vector2(820, 1020), "amount":3}
+		{"kind":"stone", "pos":Vector2(820, 1020), "amount":3},
+		{"kind":"arcane_core", "pos":Vector2(2320, 875), "amount":1},
+		{"kind":"arcane_core", "pos":Vector2(2580, 900), "amount":1},
+		{"kind":"arcane_core", "pos":Vector2(2600, 1220), "amount":1}
 	]
 	for data in nodes:
 		var node := Node2D.new()
@@ -194,7 +201,7 @@ func _create_gathering_nodes() -> void:
 			log_b.polygon = PackedVector2Array([Vector2(-15,-12), Vector2(-11,-20), Vector2(17,-20), Vector2(20,-12)])
 			log_b.color = Color(0.62, 0.38, 0.21)
 			node.add_child(log_b)
-		else:
+		elif str(data["kind"]) == "stone":
 			var rock := Polygon2D.new()
 			rock.polygon = PackedVector2Array([Vector2(-18,1), Vector2(-13,-12), Vector2(-4,-18), Vector2(12,-14), Vector2(19,0), Vector2(9,9), Vector2(-12,8)])
 			rock.color = Color(0.46, 0.53, 0.59)
@@ -203,6 +210,20 @@ func _create_gathering_nodes() -> void:
 			glint.polygon = PackedVector2Array([Vector2(-8,-8), Vector2(-3,-14), Vector2(5,-11), Vector2(1,-5)])
 			glint.color = Color(0.73, 0.84, 0.92)
 			node.add_child(glint)
+		else:
+			var crystal := Polygon2D.new()
+			crystal.polygon = PackedVector2Array([
+				Vector2(-12, 8), Vector2(-9, -9), Vector2(-3, -21),
+				Vector2(3, -10), Vector2(10, -5), Vector2(13, 9), Vector2(0, 14)
+			])
+			crystal.color = Color(0.32, 0.70, 0.94)
+			node.add_child(crystal)
+			var crystal_shine := Polygon2D.new()
+			crystal_shine.polygon = PackedVector2Array([
+				Vector2(-4, 4), Vector2(-3, -10), Vector2(0, -17), Vector2(2, 1)
+			])
+			crystal_shine.color = Color(0.83, 0.96, 1.0, 0.94)
+			node.add_child(crystal_shine)
 		add_child(node)
 		_interactables.append(node)
 
@@ -239,10 +260,13 @@ func _create_hud() -> void:
 	add_child(_canvas)
 	_root = Control.new()
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.mouse_filter = Control.MOUSE_FILTER_PASS
+	# This CanvasLayer sits above the main HUD. It must not swallow clicks
+	# while its dialog overlay is hidden, otherwise lower-layer buttons never fire.
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_root)
 	_hint = Label.new()
-	_hint.text = "F: диалог / сбор   ·   B: поселение   ·   V: эволюция   ·   J: навыки"
+	_hint.text = "F: поговорить   ·   E: собрать ресурсы   ·   B: поселение   ·   V: эволюция   ·   J: навыки"
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.position = Vector2(300, 508)
 	_hint.add_theme_font_size_override("font_size", 10)
 	_hint.size = Vector2(640, 20)
@@ -264,6 +288,7 @@ func _create_hud() -> void:
 	_notification.add_theme_font_size_override("font_size", 14)
 	_notification.add_theme_color_override("font_color", Color(0.84, 1.0, 0.87))
 	_notification.visible = false
+	_notification.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_notification)
 	_overlay = ColorRect.new()
 	_overlay.color = Color(0.015, 0.026, 0.04, 0.80)
@@ -298,6 +323,21 @@ func _create_hud() -> void:
 	_modal_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_content.add_theme_constant_override("separation", 10)
 	_modal_scroll.add_child(_modal_content)
+
+	_minimap = Control.new()
+	_minimap.name = "WorldMinimap"
+	_minimap.set_script(MINIMAP_SCRIPT)
+	_minimap.anchor_left = 1.0
+	_minimap.anchor_top = 1.0
+	_minimap.anchor_right = 1.0
+	_minimap.anchor_bottom = 1.0
+	_minimap.offset_left = -184
+	_minimap.offset_top = -148
+	_minimap.offset_right = -14
+	_minimap.offset_bottom = -14
+	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_minimap)
+	_minimap.call("set_player", player)
 
 func _world_label(text_value: String, color_value: Color, font_size: int) -> Label:
 	var label := Label.new()
@@ -348,9 +388,9 @@ func _show_notice(text_value: String) -> void:
 	_notification.visible = true
 	_notification_timer = 3.0
 
-func _interact_nearest() -> void:
+func _nearest_interactable(allowed_types: Array[String]) -> Node2D:
 	if player == null:
-		return
+		return null
 	var best: Node2D = null
 	var best_distance := 110.0
 	for candidate in _interactables:
@@ -358,12 +398,18 @@ func _interact_nearest() -> void:
 			continue
 		if candidate.has_meta("active") and not bool(candidate.get_meta("active")):
 			continue
+		if not allowed_types.has(str(candidate.get_meta("interact_type", ""))):
+			continue
 		var distance := player.global_position.distance_to(candidate.global_position)
 		if distance < best_distance:
 			best_distance = distance
 			best = candidate
+	return best
+
+func _interact_nearest() -> void:
+	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith"])
 	if best == null:
-		_show_notice("Подойди ближе к персонажу или объекту.")
+		_show_notice("Подойди к NPC и нажми F. Для сбора ресурсов используй E.")
 		return
 	match str(best.get_meta("interact_type", "")):
 		"dragon":
@@ -374,10 +420,20 @@ func _interact_nearest() -> void:
 			_talk_to_merchant()
 		"blacksmith":
 			_talk_to_blacksmith()
+
+func _gather_nearest() -> void:
+	var best := _nearest_interactable(["wood", "stone", "arcane_core"])
+	if best == null:
+		_show_notice("Подойди к дереву, камню или магическому ядру и нажми E.")
+		return
+	var kind := str(best.get_meta("interact_type", ""))
+	match kind:
 		"wood":
 			_gather_node(best, "wood", "Древесина")
 		"stone":
 			_gather_node(best, "stone", "Камень")
+		"arcane_core":
+			_gather_node(best, "arcane_core", "Магическое ядро")
 
 func _gather_node(node: Node2D, kind: String, label: String) -> void:
 	var amount := int(node.get_meta("amount", 1))
@@ -386,7 +442,8 @@ func _gather_node(node: Node2D, kind: String, label: String) -> void:
 	node.set_meta("active", false)
 	_resource_timers[node.get_instance_id()] = 24.0
 	_show_notice("Получено: %s ×%d" % [label, amount])
-	SaveManager.save_game(player.export_save_data())
+	if not SaveManager.save_game(player.export_save_data()):
+		_show_notice("Предмет собран, но сохранение не удалось.")
 
 func _start_intro() -> void:
 	if player.intro_seen or _overlay.visible:
@@ -394,7 +451,7 @@ func _start_intro() -> void:
 	_dialogue_title = "ПРОБУЖДЕНИЕ · НОВАЯ ЖИЗНЬ"
 	_dialogue_lines = [
 		"Последнее, что ты помнишь, — вспышка света и конец прежней жизни. Но сознание не исчезло: ты пробудился в незнакомом мире в теле крошечной синей слизи.",
-		"Впереди мерцает древняя печать. Из глубины доносится спокойный, но могущественный голос: «Эй, маленький слизень... Ты меня слышишь?» Подойди к дракону и нажми F, чтобы поговорить."
+		"Впереди мерцает древняя печать. Из глубины доносится спокойный, но могущественный голос: «Эй, маленький слизень... Ты меня слышишь?» Подойди к дракону и нажми F, чтобы поговорить. Позже E будет собирать ресурсы."
 	]
 	_dialogue_reward = "opening"
 	_dialogue_index = 0
