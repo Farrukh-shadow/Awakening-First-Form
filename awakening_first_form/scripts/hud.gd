@@ -149,12 +149,15 @@ func _build_hud() -> void:
 
 	# Icon-only utility buttons at the upper-right corner.
 	var inventory_button := _make_corner_button(UI_ICON_BAG, Vector2(-176, 14), Vector2(-128, 62), "Сумка · I")
+	inventory_button.name = "InventoryButton"
 	inventory_button.pressed.connect(_open_inventory)
 	root.add_child(inventory_button)
 	var skills_button := _make_corner_button(UI_ICON_SKILL_TREE, Vector2(-120, 14), Vector2(-72, 62), "Древо навыков · K")
+	skills_button.name = "SkillsButton"
 	skills_button.pressed.connect(_open_skills)
 	root.add_child(skills_button)
 	var pause_button := _make_corner_button(UI_ICON_MENU, Vector2(-64, 12), Vector2(-12, 64), "Игровое меню · Esc", true)
+	pause_button.name = "PauseButton"
 	pause_button.pressed.connect(_open_pause_menu)
 	root.add_child(pause_button)
 
@@ -300,6 +303,7 @@ func _build_skill_hotbar(root: Control) -> void:
 	var skill_hints := ["Снаряд по направлению курсора · перезарядка 3 сек.", "Круговая волна и отбрасывание врагов · 7 сек.", "Снижает получаемый урон на 65% · 12 сек."]
 	for i in range(3):
 		var panel := Button.new()
+		panel.name = "ActiveSkillButton%d" % (i + 1)
 		panel.process_mode = Node.PROCESS_MODE_ALWAYS
 		panel.text = ""
 		panel.custom_minimum_size = Vector2(66, 66)
@@ -434,6 +438,7 @@ func _make_corner_button(icon_texture: Texture2D, top_left: Vector2, bottom_righ
 
 func _build_pause_overlay(root: Control) -> void:
 	pause_overlay = ColorRect.new()
+	pause_overlay.name = "PauseOverlay"
 	pause_overlay.color = Color(0.015, 0.035, 0.029, 0.80)
 	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_overlay.visible = false
@@ -565,6 +570,7 @@ func _close_game_settings() -> void:
 
 func _build_progression_overlay(root: Control) -> void:
 	progression_overlay = ColorRect.new()
+	progression_overlay.name = "ProgressionOverlay"
 	progression_overlay.color = Color(0.012, 0.030, 0.024, 0.84)
 	progression_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	progression_overlay.visible = false
