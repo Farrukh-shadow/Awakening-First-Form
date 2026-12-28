@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3072" height="1800" viewBox="0 0 3072 1800">
+<defs>
+  <pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse">
+    <rect width="32" height="32" fill="#355f39"/>
+    <rect x="3" y="4" width="5" height="3" fill="#3e7043"/>
+    <rect x="17" y="6" width="4" height="2" fill="#284f35"/>
+    <rect x="25" y="18" width="4" height="3" fill="#426f42"/>
+    <rect x="8" y="25" width="5" height="2" fill="#294f32"/>
+    <rect x="19" y="27" width="3" height="3" fill="#3f7040"/>
+    <path d="M12 12h2v-3h2v3h2v2h-2v3h-2v-3h-2z" fill="#4a7b45"/>
+    <path d="M26 3h2v3h2v2h-2v3h-2V8h-2V6h2z" fill="#315b37"/>
+    <path d="M2 19h2v-3h2v3h2v2H6v3H4v-3H2z" fill="#477845"/>
+    <rect x="14" y="22" width="2" height="2" fill="#7a9650" opacity=".8"/>
+    <rect x="29" y="27" width="2" height="2" fill="#6d8b49" opacity=".7"/>
+    <rect x="9" y="2" width="2" height="2" fill="#8ca35a" opacity=".65"/>
+  </pattern>
+  <pattern id="moss" width="64" height="64" patternUnits="userSpaceOnUse">
+    <rect x="7" y="8" width="12" height="6" fill="#315d38" opacity=".75"/>
+    <rect x="19" y="5" width="7" height="5" fill="#456f3e" opacity=".8"/>
+    <rect x="44" y="19" width="11" height="7" fill="#284e32" opacity=".72"/>
+    <rect x="40" y="26" width="8" height="6" fill="#44713f" opacity=".78"/>
+    <rect x="11" y="45" width="9" height="6" fill="#477441" opacity=".72"/>
+    <rect x="22" y="43" width="8" height="4" fill="#294e32" opacity=".7"/>
+  </pattern>
+  <pattern id="pathTexture" width="32" height="32" patternUnits="userSpaceOnUse">
+    <rect width="32" height="32" fill="#907044"/>
+    <rect x="3" y="4" width="12" height="4" fill="#a98550"/>
+    <rect x="18" y="10" width="10" height="3" fill="#785b3b"/>
+    <rect x="8" y="18" width="16" height="5" fill="#a17c4d"/>
+    <rect x="25" y="26" width="5" height="3" fill="#755839"/>
+    <rect x="2" y="27" width="4" height="3" fill="#b08b58"/>
+    <rect x="18" y="2" width="4" height="3" fill="#c19b62"/>
+  </pattern>
+  <clipPath id="field">
+    <polygon points="1536,72 3200,904 1536,1736 -128,904"/>
+  </clipPath>
+</defs>
+<rect width="3072" height="1800" fill="#182c25"/>
+<rect width="3072" height="1800" fill="#233d2d" opacity=".38"/>
+<g clip-path="url(#field)">
+  <rect width="3072" height="1800" fill="url(#grass)"/>
+  <rect width="3072" height="1800" fill="url(#moss)" opacity=".72"/>
+  <path d="M120 220 C430 360 620 460 850 565 S1230 785 1536 900 S2040 1115 2300 1220 S2750 1410 2970 1570" fill="none" stroke="#5d5038" stroke-width="112" stroke-linecap="square" opacity=".9"/>
+  <path d="M120 220 C430 360 620 460 850 565 S1230 785 1536 900 S2040 1115 2300 1220 S2750 1410 2970 1570" fill="none" stroke="url(#pathTexture)" stroke-width="88" stroke-linecap="square"/>
+  <path d="M120 220 C430 360 620 460 850 565 S1230 785 1536 900 S2040 1115 2300 1220 S2750 1410 2970 1570" fill="none" stroke="#b48b53" stroke-width="3" stroke-dasharray="14 22" opacity=".75"/>
+  <path d="M1440 890 C1370 980 1370 1080 1450 1150 S1570 1240 1680 1245" fill="none" stroke="#65503a" stroke-width="62"/>
+  <path d="M1440 890 C1370 980 1370 1080 1450 1150 S1570 1240 1680 1245" fill="none" stroke="url(#pathTexture)" stroke-width="48"/>
+  <path d="M2225 1180 C2300 1110 2390 1060 2500 1025 S2720 950 2870 870" fill="none" stroke="#604c35" stroke-width="52"/>
+  <path d="M2225 1180 C2300 1110 2390 1060 2500 1025 S2720 950 2870 870" fill="none" stroke="url(#pathTexture)" stroke-width="40"/>
+  <path d="M190 1110 C370 1060 500 960 650 900 S850 800 1000 710" fill="none" stroke="#174d65" stroke-width="46"/>
+  <path d="M190 1110 C370 1060 500 960 650 900 S850 800 1000 710" fill="none" stroke="#2780a0" stroke-width="30"/>
+  <path d="M190 1100 C370 1050 500 950 650 890 S850 790 1000 700" fill="none" stroke="#74c3cc" stroke-width="3" stroke-dasharray="9 15" opacity=".8"/>
+  <g fill="#4a7945" stroke="#294d32" stroke-width="5">
+    <path d="M330 430h28v-18h24v18h22v24h-22v20h-24v-20h-28z"/>
+    <path d="M720 1120h24v-16h18v16h20v20h-20v17h-18v-17h-24z"/>
+    <path d="M1890 470h27v-19h23v19h24v23h-24v19h-23v-19h-27z"/>
+    <path d="M2670 1320h25v-18h20v18h20v23h-20v18h-20v-18h-25z"/>
+  </g>
+  <g fill="#b5c66c" stroke="#3b673b" stroke-width="3">
+    <path d="M500 640h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+    <path d="M1110 520h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+    <path d="M1700 1350h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+    <path d="M2330 620h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+  </g>
+  <g fill="#e7d77f">
+    <rect x="480" y="520" width="6" height="6"/><rect x="488" y="512" width="6" height="6"/><rect x="496" y="520" width="6" height="6"/>
+    <rect x="1000" y="1230" width="6" height="6"/><rect x="1008" y="1222" width="6" height="6"/><rect x="1016" y="1230" width="6" height="6"/>
+    <rect x="2130" y="680" width="6" height="6"/><rect x="2138" y="672" width="6" height="6"/><rect x="2146" y="680" width="6" height="6"/>
+    <rect x="2780" y="1170" width="6" height="6"/><rect x="2788" y="1162" width="6" height="6"/><rect x="2796" y="1170" width="6" height="6"/>
+  </g>
+  <g fill="#d5e7d1" opacity=".9">
+    <rect x="485" y="521" width="3" height="3"/><rect x="1005" y="1231" width="3" height="3"/><rect x="2135" y="681" width="3" height="3"/><rect x="2785" y="1171" width="3" height="3"/>
+  </g>
+  <g fill="#536b4a" opacity=".9">
+    <path d="M600 300l14 -9 16 7 -6 15 -18 5z"/>
+    <path d="M1180 450l15 -10 19 8 -7 17 -18 2z"/>
+    <path d="M1810 620l13 -8 16 7 -4 16 -18 3z"/>
+    <path d="M2220 820l18 -9 14 12 -9 15 -16 -3z"/>
+    <path d="M920 1450l17 -12 18 7 -5 19 -20 2z"/>
+    <path d="M1950 1510l17 -11 17 10 -9 16 -19 -2z"/>
+  </g>
+</g>
+<g opacity=".85">
+  <path d="M1536 72L3200 904L1536 1736L-128 904Z" fill="none" stroke="#0f211b" stroke-width="20"/>
+  <path d="M1536 82L3178 904L1536 1726L-108 904Z" fill="none" stroke="#75945b" stroke-width="5" stroke-dasharray="24 17"/>
+</g>
+</svg>
