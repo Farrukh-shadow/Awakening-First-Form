@@ -1,0 +1,590 @@
+extends Node2D
+
+const DRAGON_TEXTURE: Texture2D = preload("res://assets/characters/sealed_dragon.png")
+
+var player: SlimePlayer
+var _canvas: CanvasLayer
+var _root: Control
+var _overlay: ColorRect
+var _modal: PanelContainer
+var _modal_content: VBoxContainer
+var _modal_scroll: ScrollContainer
+var _hint: Label
+var _dragon: Node2D
+var _interactables: Array[Node2D] = []
+var _resource_timers: Dictionary = {}
+var _dialogue_lines: Array[String] = []
+var _dialogue_index: int = 0
+var _dialogue_reward: String = ""
+var _dialogue_title: String = "ВЕЛДОР · ДРЕВНИЙ ДРАКОН"
+var _village_visuals: Array[Node2D] = []
+var _notification_timer: float = 0.0
+var _notification: Label
+
+func setup(player_ref: SlimePlayer) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	player = player_ref
+	_create_dragon()
+	_create_elder()
+	_create_gathering_nodes()
+	_create_ruins_landmark()
+	_create_hud()
+	_refresh_village_visuals()
+	if not player.intro_seen:
+		call_deferred("_start_intro")
+
+func _process(delta: float) -> void:
+	for instance_id in _resource_timers.keys():
+		_resource_timers[instance_id] = float(_resource_timers[instance_id]) - delta
+		if float(_resource_timers[instance_id]) <= 0.0:
+			for node in _interactables:
+				if is_instance_valid(node) and node.get_instance_id() == int(instance_id):
+					node.visible = true
+					node.set_meta("active", true)
+					break
+			_resource_timers.erase(instance_id)
+	if _notification_timer > 0.0:
+		_notification_timer -= delta
+		if _notification_timer <= 0.0 and is_instance_valid(_notification):
+			_notification.visible = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key_event := event as InputEventKey
+	if key_event == null or not key_event.pressed or key_event.echo:
+		return
+	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
+	if _overlay != null and _overlay.visible:
+		if key == KEY_ESCAPE:
+			_close_modal()
+			get_viewport().set_input_as_handled()
+		return
+	match key:
+		KEY_F:
+			_interact_nearest()
+			get_viewport().set_input_as_handled()
+		KEY_B:
+			_open_settlement()
+			get_viewport().set_input_as_handled()
+		KEY_V:
+			_open_evolution()
+			get_viewport().set_input_as_handled()
+		KEY_J:
+			_open_skill_codex()
+			get_viewport().set_input_as_handled()
+
+func _create_dragon() -> void:
+	_dragon = Node2D.new()
+	_dragon.name = "SealedDragonNPC"
+	_dragon.position = Vector2(1690, 820)
+	_dragon.z_index = 2
+	_dragon.add_to_group("campaign_interactables")
+	_dragon.set_meta("interact_type", "dragon")
+	var sprite := Sprite2D.new()
+	sprite.texture = DRAGON_TEXTURE
+	sprite.scale = Vector2(0.62, 0.62)
+	sprite.position = Vector2(0, -56)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_dragon.add_child(sprite)
+	var name_label := _world_label("ВЕЛДОР · ЗАПЕЧАТАН", Color(0.68, 0.88, 1.0), 11)
+	name_label.position = Vector2(-72, -158)
+	_dragon.add_child(name_label)
+	add_child(_dragon)
+	_interactables.append(_dragon)
+
+func _create_elder() -> void:
+	var elder := Node2D.new()
+	elder.name = "ForestElderNPC"
+	elder.position = Vector2(1390, 1010)
+	elder.z_index = 2
+	elder.add_to_group("campaign_interactables")
+	elder.set_meta("interact_type", "elder")
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([Vector2(-12, -3), Vector2(-10, -26), Vector2(0, -34), Vector2(10, -26), Vector2(12, -3), Vector2(0, 4)])
+	body.color = Color(0.48, 0.33, 0.22)
+	elder.add_child(body)
+	var head := Polygon2D.new()
+	head.polygon = PackedVector2Array([Vector2(-8, -31), Vector2(-7, -43), Vector2(0, -48), Vector2(8, -42), Vector2(8, -31), Vector2(0, -27)])
+	head.color = Color(0.91, 0.72, 0.52)
+	elder.add_child(head)
+	var hat := Polygon2D.new()
+	hat.polygon = PackedVector2Array([Vector2(-13, -40), Vector2(0, -62), Vector2(14, -40)])
+	hat.color = Color(0.25, 0.43, 0.33)
+	elder.add_child(hat)
+	var label := _world_label("СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
+	label.position = Vector2(-52, -78)
+	elder.add_child(label)
+	add_child(elder)
+	_interactables.append(elder)
+
+func _create_gathering_nodes() -> void:
+	var nodes: Array[Dictionary] = [
+		{"kind":"wood", "pos":Vector2(1260, 1160), "amount":4},
+		{"kind":"wood", "pos":Vector2(1160, 930), "amount":4},
+		{"kind":"wood", "pos":Vector2(1900, 1120), "amount":4},
+		{"kind":"wood", "pos":Vector2(2140, 780), "amount":4},
+		{"kind":"wood", "pos":Vector2(940, 1360), "amount":4},
+		{"kind":"stone", "pos":Vector2(1200, 690), "amount":3},
+		{"kind":"stone", "pos":Vector2(2010, 1390), "amount":3},
+		{"kind":"stone", "pos":Vector2(2370, 980), "amount":3},
+		{"kind":"stone", "pos":Vector2(820, 1020), "amount":3}
+	]
+	for data in nodes:
+		var node := Node2D.new()
+		node.position = data["pos"]
+		node.z_index = 1
+		node.add_to_group("campaign_interactables")
+		node.set_meta("interact_type", str(data["kind"]))
+		node.set_meta("amount", int(data["amount"]))
+		node.set_meta("active", true)
+		if str(data["kind"]) == "wood":
+			var log_a := Polygon2D.new()
+			log_a.polygon = PackedVector2Array([Vector2(-20,-2), Vector2(-16,-11), Vector2(16,-11), Vector2(21,-2), Vector2(17,7), Vector2(-16,7)])
+			log_a.color = Color(0.47, 0.27, 0.15)
+			node.add_child(log_a)
+			var log_b := Polygon2D.new()
+			log_b.polygon = PackedVector2Array([Vector2(-15,-12), Vector2(-11,-20), Vector2(17,-20), Vector2(20,-12)])
+			log_b.color = Color(0.62, 0.38, 0.21)
+			node.add_child(log_b)
+		else:
+			var rock := Polygon2D.new()
+			rock.polygon = PackedVector2Array([Vector2(-18,1), Vector2(-13,-12), Vector2(-4,-18), Vector2(12,-14), Vector2(19,0), Vector2(9,9), Vector2(-12,8)])
+			rock.color = Color(0.46, 0.53, 0.59)
+			node.add_child(rock)
+			var glint := Polygon2D.new()
+			glint.polygon = PackedVector2Array([Vector2(-8,-8), Vector2(-3,-14), Vector2(5,-11), Vector2(1,-5)])
+			glint.color = Color(0.73, 0.84, 0.92)
+			node.add_child(glint)
+		add_child(node)
+		_interactables.append(node)
+
+func _create_ruins_landmark() -> void:
+	var ruins := Node2D.new()
+	ruins.name = "ForgottenRuinsLandmark"
+	ruins.position = Vector2(2580, 1345)
+	ruins.z_index = -1
+	var left_pillar := Polygon2D.new()
+	left_pillar.polygon = PackedVector2Array([Vector2(-62,-6), Vector2(-58,-86), Vector2(-39,-104), Vector2(-19,-87), Vector2(-16,-5)])
+	left_pillar.color = Color(0.35, 0.40, 0.48)
+	ruins.add_child(left_pillar)
+	var right_pillar := Polygon2D.new()
+	right_pillar.polygon = PackedVector2Array([Vector2(16,-5), Vector2(19,-87), Vector2(40,-104), Vector2(59,-86), Vector2(63,-6)])
+	right_pillar.color = Color(0.35, 0.40, 0.48)
+	ruins.add_child(right_pillar)
+	var lintel := Polygon2D.new()
+	lintel.polygon = PackedVector2Array([Vector2(-72,-86), Vector2(-53,-116), Vector2(52,-116), Vector2(73,-86)])
+	lintel.color = Color(0.45, 0.50, 0.59)
+	ruins.add_child(lintel)
+	var portal := Polygon2D.new()
+	portal.polygon = PackedVector2Array([Vector2(-25,-15), Vector2(-21,-65), Vector2(0,-82), Vector2(21,-65), Vector2(25,-15)])
+	portal.color = Color(0.23, 0.70, 0.92, 0.72)
+	ruins.add_child(portal)
+	var label := _world_label("ЗАБЫТЫЕ РУИНЫ · БОСС", Color(0.75, 0.84, 1.0), 12)
+	label.position = Vector2(-105, -146)
+	ruins.add_child(label)
+	add_child(ruins)
+
+func _create_hud() -> void:
+	_canvas = CanvasLayer.new()
+	_canvas.layer = 5
+	_canvas.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_canvas)
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_PASS
+	_canvas.add_child(_root)
+	_hint = Label.new()
+	_hint.text = "F: диалог / сбор   ·   B: поселение   ·   V: эволюция   ·   J: навыки"
+	_hint.position = Vector2(300, 508)
+	_hint.add_theme_font_size_override("font_size", 10)
+	_hint.size = Vector2(640, 20)
+	_hint.add_theme_color_override("font_color", Color(0.86, 0.94, 0.91))
+	_hint.add_theme_color_override("font_shadow_color", Color(0.02,0.04,0.04,0.9))
+	_hint.add_theme_constant_override("shadow_offset_x", 1)
+	_hint.add_theme_constant_override("shadow_offset_y", 1)
+	_root.add_child(_hint)
+	_notification = Label.new()
+	_notification.anchor_left = 0.5
+	_notification.anchor_right = 0.5
+	_notification.anchor_top = 1.0
+	_notification.anchor_bottom = 1.0
+	_notification.offset_left = -220
+	_notification.offset_top = -76
+	_notification.offset_right = 220
+	_notification.offset_bottom = -48
+	_notification.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notification.add_theme_font_size_override("font_size", 14)
+	_notification.add_theme_color_override("font_color", Color(0.84, 1.0, 0.87))
+	_notification.visible = false
+	_root.add_child(_notification)
+	_overlay = ColorRect.new()
+	_overlay.color = Color(0.015, 0.026, 0.04, 0.80)
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overlay.visible = false
+	_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	_root.add_child(_overlay)
+	_modal = PanelContainer.new()
+	_modal.set_anchors_preset(Control.PRESET_CENTER)
+	_modal.offset_left = -270
+	_modal.offset_top = -205
+	_modal.offset_right = 270
+	_modal.offset_bottom = 205
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.075, 0.09, 0.98)
+	style.border_color = Color(0.20, 0.68, 0.77, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	_modal.add_theme_stylebox_override("panel", style)
+	_overlay.add_child(_modal)
+	_modal_scroll = ScrollContainer.new()
+	_modal_scroll.custom_minimum_size = Vector2(500, 370)
+	_modal_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_modal_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_modal.add_child(_modal_scroll)
+	_modal_content = VBoxContainer.new()
+	_modal_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_modal_content.add_theme_constant_override("separation", 10)
+	_modal_scroll.add_child(_modal_content)
+
+func _world_label(text_value: String, color_value: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color_value)
+	label.add_theme_color_override("font_shadow_color", Color(0.02,0.03,0.05,1.0))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	return label
+
+func _make_label(text_value: String, size: int = 14, color: Color = Color(0.9,0.95,0.95)) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+func _make_button(text_value: String, callback: Callable, disabled: bool = false) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.custom_minimum_size = Vector2(0, 38)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.disabled = disabled
+	button.pressed.connect(callback)
+	return button
+
+func _clear_modal() -> void:
+	for child in _modal_content.get_children():
+		child.queue_free()
+
+func _show_modal(title: String, subtitle: String = "") -> void:
+	_clear_modal()
+	_modal_content.add_child(_make_label(title, 23, Color(0.76, 0.94, 1.0)))
+	if not subtitle.is_empty():
+		_modal_content.add_child(_make_label(subtitle, 13, Color(0.77, 0.85, 0.87)))
+	_overlay.visible = true
+	get_tree().paused = true
+
+func _close_modal() -> void:
+	_overlay.visible = false
+	get_tree().paused = false
+
+func _show_notice(text_value: String) -> void:
+	_notification.text = text_value
+	_notification.visible = true
+	_notification_timer = 3.0
+
+func _interact_nearest() -> void:
+	if player == null:
+		return
+	var best: Node2D = null
+	var best_distance := 110.0
+	for candidate in _interactables:
+		if not is_instance_valid(candidate) or not candidate.visible:
+			continue
+		if candidate.has_meta("active") and not bool(candidate.get_meta("active")):
+			continue
+		var distance := player.global_position.distance_to(candidate.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = candidate
+	if best == null:
+		_show_notice("Подойди ближе к персонажу или объекту.")
+		return
+	match str(best.get_meta("interact_type", "")):
+		"dragon":
+			_talk_to_dragon()
+		"elder":
+			_talk_to_elder()
+		"wood":
+			_gather_node(best, "wood", "Древесина")
+		"stone":
+			_gather_node(best, "stone", "Камень")
+
+func _gather_node(node: Node2D, kind: String, label: String) -> void:
+	var amount := int(node.get_meta("amount", 1))
+	player.collect_material(kind, amount)
+	node.visible = false
+	node.set_meta("active", false)
+	_resource_timers[node.get_instance_id()] = 24.0
+	_show_notice("Получено: %s ×%d" % [label, amount])
+
+func _start_intro() -> void:
+	if player.intro_seen or _overlay.visible:
+		return
+	_dialogue_title = "ПРОБУЖДЕНИЕ · НОВАЯ ЖИЗНЬ"
+	_dialogue_lines = [
+		"Последнее, что ты помнишь, — вспышка света и конец прежней жизни. Но сознание не исчезло: ты пробудился в незнакомом мире в теле крошечной синей слизи.",
+		"Впереди мерцает древняя печать. Из глубины доносится спокойный, но могущественный голос: «Эй, маленький слизень... Ты меня слышишь?» Подойди к дракону и нажми F, чтобы поговорить."
+	]
+	_dialogue_reward = "opening"
+	_dialogue_index = 0
+	_show_dialogue_line()
+
+func _talk_to_dragon() -> void:
+	_dialogue_title = "ВЕЛДОР · ДРЕВНИЙ ДРАКОН"
+	if player.story_stage <= 0:
+		_dialogue_lines = [
+			"...Очнулся? Необычно. Ты — маленькая слизь, но внутри тебя чувствуется чужая душа.",
+			"Я — Велдор, древний дракон, запечатанный в этих руинах. Моя сила скована печатью, и я не могу покинуть это место.",
+			"В тебе скрыт необычный разум. Я пробужу его — пусть Великий мудрец поможет тебе анализировать врагов и быстрее учиться. А ты помоги мне ослабить печать."
+		]
+		_dialogue_reward = "dragon_intro"
+	elif player.guardian_defeated:
+		_dialogue_lines = [
+			"Ты победил Стража и принёс древнее ядро. Печать дрогнула, но её корни уходят глубже.",
+			"Создай поселение и собери вокруг себя союзников. Сила растёт не только через битвы — она растёт через тех, кого ты защищаешь."
+		]
+		_dialogue_reward = "dragon_after_boss"
+	else:
+		_dialogue_lines = [
+			"Сначала укрепи тело и создай убежище. В руинах на востоке пробудился древний страж.",
+			"Собирай древесину и камень, строй лагерь, а затем отправляйся к руинам. Не спеши: подготовка — тоже часть силы."
+		]
+		_dialogue_reward = ""
+	_dialogue_index = 0
+	_show_dialogue_line()
+
+func _show_dialogue_line() -> void:
+	_show_modal(_dialogue_title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_modal_content.add_child(row)
+	var portrait := TextureRect.new()
+	portrait.texture = DRAGON_TEXTURE
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.custom_minimum_size = Vector2(110, 125)
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	row.add_child(portrait)
+	var text := _make_label(_dialogue_lines[_dialogue_index], 16, Color(0.91,0.95,1.0))
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	var next_text := "ДАЛЕЕ" if _dialogue_index < _dialogue_lines.size() - 1 else "ЗАВЕРШИТЬ ДИАЛОГ"
+	_modal_content.add_child(_make_button(next_text, _advance_dialogue))
+
+func _advance_dialogue() -> void:
+	_dialogue_index += 1
+	if _dialogue_index < _dialogue_lines.size():
+		_show_dialogue_line()
+		return
+	if _dialogue_reward == "opening":
+		player.intro_seen = true
+		_show_notice("Найди запечатанного дракона и поговори с ним · F")
+	elif _dialogue_reward == "dragon_intro":
+		player.story_stage = 1
+		player.unlock_unique_skill("great_sage")
+		_show_notice("Получен уникальный навык: ВЕЛИКИЙ МУДРЕЦ")
+	elif _dialogue_reward == "dragon_after_boss":
+		player.story_stage = 2
+		_show_notice("Новая глава открыта: Основание поселения")
+	_close_modal()
+	SaveManager.save_game(player.export_save_data())
+
+func _talk_to_elder() -> void:
+	_show_modal("СТАРЕЙШИНА ЛЕСНОЙ ОПУШКИ")
+	_modal_content.add_child(_make_label("Если мы хотим выжить, нам нужно место, где можно укрыться. Собирай брёвна и камень в лесу. Нажми B, чтобы открыть строительство. Каждый новый дом привлечёт жителей, а мастерская позволит поселению расти.", 15))
+	_modal_content.add_child(_make_button("ПОНЯТНО", _close_modal, false))
+
+func _open_settlement() -> void:
+	if player == null:
+		return
+	var tier := _settlement_tier()
+	_show_modal("ПОСЕЛЕНИЕ СЛИЗНЕЙ · %s" % tier, "Древесина: %d    Камень: %d    Гель: %d" % [player.wood_count, player.stone_count, player.gel_count])
+	_modal_content.add_child(_make_label("Строй здания, чтобы привлечь жителей и повысить уровень поселения. Постройки сохраняются между запусками игры.", 13))
+	_add_build_button("Разбить лагерь", "camp", 8, 4, not player.has_camp)
+	_add_build_button("Построить дом", "house", 14, 5, player.has_camp and player.house_count < 3)
+	_add_build_button("Открыть мастерскую", "workshop", 22, 10, player.has_camp and player.house_count > 0 and not player.has_workshop)
+	_add_build_button("Построить сторожевую башню", "tower", 28, 14, player.has_workshop and not player.has_watchtower)
+	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
+func _add_build_button(title: String, kind: String, wood_cost: int, stone_cost: int, requirement_met: bool) -> void:
+	var available := player.wood_count >= wood_cost and player.stone_count >= stone_cost
+	var suffix := " · %d дерева / %d камня" % [wood_cost, stone_cost]
+	var callback := Callable(self, "_build_structure").bind(kind, wood_cost, stone_cost)
+	_modal_content.add_child(_make_button(title + suffix, callback, not requirement_met or not available))
+
+func _build_structure(kind: String, wood_cost: int, stone_cost: int) -> void:
+	if player.wood_count < wood_cost or player.stone_count < stone_cost:
+		_show_notice("Недостаточно материалов.")
+		return
+	player.wood_count -= wood_cost
+	player.stone_count -= stone_cost
+	match kind:
+		"camp":
+			player.has_camp = true
+		"house":
+			player.house_count = mini(3, player.house_count + 1)
+		"workshop":
+			player.has_workshop = true
+		"tower":
+			player.has_watchtower = true
+	_refresh_village_visuals()
+	_show_notice("Постройка завершена: %s" % _building_title(kind))
+	SaveManager.save_game(player.export_save_data())
+	_open_settlement()
+
+func _building_title(kind: String) -> String:
+	match kind:
+		"camp":
+			return "Лагерь"
+		"house":
+			return "Дом"
+		"workshop":
+			return "Мастерская"
+		"tower":
+			return "Сторожевая башня"
+	return kind
+
+func _settlement_tier() -> String:
+	if player.has_camp and player.house_count >= 3 and player.has_workshop and player.has_watchtower:
+		return "ГОРОД"
+	if player.has_camp and player.house_count >= 2 and player.has_workshop:
+		return "ДЕРЕВНЯ"
+	if player.has_camp:
+		return "ЛАГЕРЬ"
+	return "ДИКИЙ ЛЕС"
+
+func _refresh_village_visuals() -> void:
+	for visual in _village_visuals:
+		if is_instance_valid(visual):
+			visual.queue_free()
+	_village_visuals.clear()
+	if player == null:
+		return
+	var base := Vector2(1450, 1150)
+	if player.has_camp:
+		_add_building_visual("camp", base)
+	for i in range(player.house_count):
+		_add_building_visual("house", base + Vector2(74.0 * float(i + 1), -22.0 * float(i % 2)))
+	if player.has_workshop:
+		_add_building_visual("workshop", base + Vector2(310, 18))
+	if player.has_watchtower:
+		_add_building_visual("tower", base + Vector2(385, -35))
+
+func _add_building_visual(kind: String, position_value: Vector2) -> void:
+	var building := Node2D.new()
+	building.position = position_value
+	building.z_index = 2
+	if kind == "camp":
+		var flame := Polygon2D.new()
+		flame.polygon = PackedVector2Array([Vector2(-10,4), Vector2(-8,-12), Vector2(0,-27), Vector2(8,-12), Vector2(10,4)])
+		flame.color = Color(1.0, 0.55, 0.18)
+		building.add_child(flame)
+		var base := Polygon2D.new()
+		base.polygon = PackedVector2Array([Vector2(-22,8), Vector2(-15,0), Vector2(15,0), Vector2(22,8)])
+		base.color = Color(0.28,0.20,0.15)
+		building.add_child(base)
+	else:
+		var body := Polygon2D.new()
+		body.polygon = PackedVector2Array([Vector2(-25,0), Vector2(-25,-40), Vector2(25,-40), Vector2(25,0)])
+		body.color = Color(0.48,0.31,0.20) if kind != "tower" else Color(0.42,0.48,0.57)
+		building.add_child(body)
+		var roof := Polygon2D.new()
+		roof.polygon = PackedVector2Array([Vector2(-32,-38), Vector2(0,-66), Vector2(32,-38)])
+		roof.color = Color(0.26,0.24,0.35) if kind != "workshop" else Color(0.28,0.40,0.43)
+		building.add_child(roof)
+		var door := Polygon2D.new()
+		door.polygon = PackedVector2Array([Vector2(-6,0), Vector2(-6,-24), Vector2(6,-24), Vector2(6,0)])
+		door.color = Color(0.20,0.12,0.09)
+		building.add_child(door)
+	var label := _world_label(_building_title(kind), Color(0.93,0.92,0.79), 9)
+	label.position = Vector2(-48, -83 if kind != "camp" else -38)
+	building.add_child(label)
+	add_child(building)
+	_village_visuals.append(building)
+
+func _open_evolution() -> void:
+	# Use an explicitly typed value: inferred typing from an indexed Array literal
+	# can fail in Godot 4.8 because the literal elements are treated as Variant.
+	var current_name: String = "Обычная слизь"
+	match player.evolution_stage:
+		0:
+			current_name = "Обычная слизь"
+		1:
+			current_name = "Кристальная слизь"
+		2:
+			current_name = "Хищная слизь"
+		_:
+			current_name = "Неизвестная форма"
+	_show_modal("ЭВОЛЮЦИЯ · %s" % current_name, "Форма меняет характеристики, внешний вид и боевые возможности. Эволюция необратима.")
+	if player.evolution_stage == 0:
+		_modal_content.add_child(_make_label("Следующая форма: Кристальная слизь\nТребуется: уровень 3, 12 геля, 5 камня, 5 древесины.\nБонус: больше здоровья и урона, повышенная защита.", 14))
+		_modal_content.add_child(_make_button("ЭВОЛЮЦИОНИРОВАТЬ", _evolve.bind(1), player.level < 3 or player.gel_count < 12 or player.stone_count < 5 or player.wood_count < 5))
+	elif player.evolution_stage == 1:
+		_modal_content.add_child(_make_label("Следующая форма: Хищная слизь\nТребуется: уровень 8, 30 геля, 12 камня, 2 древних ядра.\nБонус: сильный удар, ускоренная охота и усиленные навыки.", 14))
+		_modal_content.add_child(_make_button("ЭВОЛЮЦИОНИРОВАТЬ", _evolve.bind(2), player.level < 8 or player.gel_count < 30 or player.stone_count < 12 or player.arcane_cores < 2))
+	else:
+		_modal_content.add_child(_make_label("Ты достиг высшей доступной формы этой главы. Следующая эволюция появится в будущей главе.", 14))
+	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
+func _evolve(next_stage: int) -> void:
+	if not player.evolve_to(next_stage):
+		_show_notice("Пока не хватает уровня или материалов.")
+		return
+	_show_notice("Эволюция завершена! Новая форма пробуждена.")
+	SaveManager.save_game(player.export_save_data())
+	_open_evolution()
+
+func _open_skill_codex() -> void:
+	_show_modal("ГРИМУАР НАВЫКОВ", "Иерархия: ОБЫЧНЫЕ → РЕДКИЕ → УНИКАЛЬНЫЕ → УЛЬТИМЕЙТ.")
+	_modal_content.add_child(_make_label("ОБЫЧНЫЕ · доступны через очки навыков", 14, Color(0.82,0.88,0.91)))
+	_add_codex_skill("strong_slime", "Сильная слизь", "+8 к урону обычной атаки.", true)
+	_add_codex_skill("elastic_body", "Упругое тело", "+25 к максимальному здоровью.", true)
+	_add_codex_skill("quick_bounce", "Быстрый отскок", "+22 к скорости передвижения.", true)
+	_modal_content.add_child(_make_label("РЕДКИЕ · требуют очки навыков", 14, Color(0.55,0.83,1.0)))
+	_add_codex_skill("water_mastery", "Водное мастерство", "Усиливает Водный импульс.", true)
+	_add_codex_skill("regeneration_core", "Ядро регенерации", "Восстанавливает 2 HP в секунду вне боя и во время боя.", true)
+	_modal_content.add_child(_make_label("УНИКАЛЬНЫЕ · сюжетные пробуждения", 14, Color(0.76,0.60,1.0)))
+	_modal_content.add_child(_make_label("Великий мудрец: %s\nАнализ и обучение; +15%% опыта." % _skill_state(player.great_sage_unlocked), 13))
+	_modal_content.add_child(_make_label("Хищник: %s\n+18%% к обычному урону и дополнительный гель с врагов." % _skill_state(player.predator_unlocked), 13))
+	_modal_content.add_child(_make_label("УЛЬТИМЕЙТ · доступен после двух уникальных навыков и второй эволюции", 14, Color(1.0,0.72,0.34)))
+	_add_codex_skill("gluttony_core", "Ядро чревоугодия", "Поглощает остаточную энергию поверженных врагов и восстанавливает 4%% максимального HP.", player.evolution_stage >= 2 and player.great_sage_unlocked and player.predator_unlocked and player.skill_points >= 3)
+	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
+func _skill_state(unlocked: bool) -> String:
+	return "ПРОБУЖДЁН" if unlocked else "НЕ ОТКРЫТ"
+
+func _add_codex_skill(skill_id: String, title: String, description: String, requirement_met: bool) -> void:
+	var unlocked := player.unlocked_skills.has(skill_id) or (skill_id == "gluttony_core" and player.gluttony_unlocked)
+	var cost := 3 if skill_id == "gluttony_core" else 1
+	var label := "%s — %s" % [title, "ИЗУЧЕНО" if unlocked else description]
+	var button_title := "ИЗУЧЕНО" if unlocked else ("ИЗУЧИТЬ · %d очк." % cost)
+	var callback := Callable(self, "_learn_codex_skill").bind(skill_id)
+	_modal_content.add_child(_make_label(label, 12, Color(0.89,0.94,0.93)))
+	_modal_content.add_child(_make_button(button_title, callback, unlocked or not requirement_met or player.skill_points < cost))
+
+func _learn_codex_skill(skill_id: String) -> void:
+	if player.unlock_skill(skill_id):
+		_show_notice("Навык изучен: %s" % skill_id)
+		SaveManager.save_game(player.export_save_data())
+	_open_skill_codex()
+
+func _refresh_village_visuals_from_save() -> void:
+	_refresh_village_visuals()
