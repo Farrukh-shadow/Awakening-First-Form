@@ -1,0 +1,103 @@
+extends Control
+
+const WORLD_SIZE := Vector2(3072.0, 1800.0)
+
+var player: Node2D
+var _refresh_clock: float = 0.0
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(166.0, 132.0)
+	queue_redraw()
+
+func set_player(player_ref: Node2D) -> void:
+	player = player_ref
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	_refresh_clock += delta
+	if _refresh_clock >= 0.08:
+		_refresh_clock = 0.0
+		queue_redraw()
+
+func _world_to_map(world_position: Vector2, map_rect: Rect2) -> Vector2:
+	var normalized := Vector2(
+		clampf(world_position.x / WORLD_SIZE.x, 0.0, 1.0),
+		clampf(world_position.y / WORLD_SIZE.y, 0.0, 1.0)
+	)
+	return map_rect.position + normalized * map_rect.size
+
+func _draw() -> void:
+	var outer := Rect2(Vector2.ZERO, size)
+	draw_rect(outer, Color(0.012, 0.035, 0.03, 0.94), true)
+	draw_rect(outer, Color(0.34, 0.67, 0.50, 0.98), false, 2.0)
+
+	var map_rect := Rect2(Vector2(9, 9), size - Vector2(18, 18))
+	var field := PackedVector2Array([
+		map_rect.position + Vector2(map_rect.size.x * 0.50, 3),
+		map_rect.position + Vector2(map_rect.size.x - 3, map_rect.size.y * 0.49),
+		map_rect.position + Vector2(map_rect.size.x * 0.50, map_rect.size.y - 3),
+		map_rect.position + Vector2(3, map_rect.size.y * 0.49)
+	])
+	draw_colored_polygon(field, Color(0.10, 0.24, 0.16, 1.0))
+	draw_polyline(PackedVector2Array([
+		field[0], field[1], field[2], field[3], field[0]
+	]), Color(0.43, 0.70, 0.48, 0.95), 1.4, true)
+
+	# Small forest clearings and a winding trail.
+	var clearings := [
+		Vector2(0.28, 0.48), Vector2(0.43, 0.65), Vector2(0.67, 0.42),
+		Vector2(0.77, 0.65), Vector2(0.54, 0.33)
+	]
+	for clearing in clearings:
+		var point := map_rect.position + clearing * map_rect.size
+		draw_circle(point, 5.0, Color(0.20, 0.36, 0.20, 0.9))
+
+	var trail_world := PackedVector2Array([
+		Vector2(1130, 1120), Vector2(1320, 1030), Vector2(1510, 940),
+		Vector2(1740, 920), Vector2(1980, 970), Vector2(2200, 1020),
+		Vector2(2460, 1030)
+	])
+	var trail := PackedVector2Array()
+	for point in trail_world:
+		trail.append(_world_to_map(point, map_rect))
+	draw_polyline(trail, Color(0.83, 0.69, 0.40, 0.92), 3.2, true)
+	draw_polyline(trail, Color(0.39, 0.27, 0.17, 0.9), 1.0, true)
+
+	var river_world := PackedVector2Array([
+		Vector2(250, 1010), Vector2(520, 940), Vector2(790, 890),
+		Vector2(980, 820), Vector2(1140, 760)
+	])
+	var river := PackedVector2Array()
+	for point in river_world:
+		river.append(_world_to_map(point, map_rect))
+	draw_polyline(river, Color(0.17, 0.54, 0.75, 0.96), 3.0, true)
+	draw_polyline(river, Color(0.51, 0.82, 0.90, 0.8), 1.0, true)
+
+	var tree_positions := [
+		Vector2(420, 400), Vector2(690, 480), Vector2(940, 390), Vector2(1170, 500),
+		Vector2(1850, 450), Vector2(2110, 540), Vector2(2700, 500),
+		Vector2(500, 1390), Vector2(790, 1310), Vector2(1110, 1450),
+		Vector2(1830, 1400), Vector2(2110, 1330), Vector2(2800, 1450),
+		Vector2(250, 700), Vector2(2790, 850)
+	]
+	for tree_world in tree_positions:
+		var tree_point := _world_to_map(tree_world, map_rect)
+		draw_circle(tree_point + Vector2(0, 1), 3.3, Color(0.035, 0.10, 0.065, 0.95))
+		draw_circle(tree_point, 2.6, Color(0.31, 0.57, 0.29, 1.0))
+		draw_rect(Rect2(tree_point + Vector2(-0.7, 1.0), Vector2(1.4, 2.0)), Color(0.35, 0.23, 0.13, 1.0))
+
+	# Village, ruins and guardian markers.
+	var village_point := _world_to_map(Vector2(1450, 1150), map_rect)
+	draw_circle(village_point, 4.0, Color(1.0, 0.78, 0.34, 1.0))
+	draw_circle(village_point, 1.6, Color(0.16, 0.10, 0.04, 1.0))
+
+	var ruins_point := _world_to_map(Vector2(2480, 1030), map_rect)
+	draw_circle(ruins_point, 4.2, Color(0.78, 0.61, 1.0, 1.0))
+	draw_circle(ruins_point, 1.8, Color(0.18, 0.10, 0.29, 1.0))
+
+	if player != null and is_instance_valid(player):
+		var player_point := _world_to_map(player.global_position, map_rect)
+		draw_circle(player_point, 5.0, Color(0.06, 0.12, 0.16, 0.9))
+		draw_circle(player_point, 3.1, Color(0.45, 0.94, 1.0, 1.0))
+		draw_line(player_point + Vector2(0, -7), player_point + Vector2(0, -3), Color(1, 1, 1, 1), 1.2)
