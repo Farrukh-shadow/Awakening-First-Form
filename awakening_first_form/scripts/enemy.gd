@@ -42,6 +42,32 @@ func configure(kind: String) -> void:
 			detection_range = 330.0
 			xp_reward = 28
 			gel_reward = 1
+		"crystal_slime":
+			mob_name = "Кристальная слизь"
+			max_health = 82
+			move_speed = 88.0
+			contact_damage = 12
+			detection_range = 290.0
+			xp_reward = 42
+			gel_reward = 2
+		"crystal_beetle":
+			mob_name = "Кристальный жук"
+			max_health = 168
+			move_speed = 50.0
+			contact_damage = 21
+			detection_range = 285.0
+			xp_reward = 70
+			gel_reward = 3
+			_damage_resistance = 0.74
+		"crystal_warden":
+			mob_name = "Хранитель кристального ядра"
+			max_health = 560
+			move_speed = 62.0
+			contact_damage = 25
+			detection_range = 520.0
+			xp_reward = 300
+			gel_reward = 8
+			_damage_resistance = 0.82
 		"spore_shroom":
 			mob_name = "Споровик"
 			max_health = 58
@@ -89,6 +115,22 @@ func _ready() -> void:
 			sprite.texture = preload("res://assets/characters/moss_wolf_sheet.svg")
 			sprite.scale = Vector2(0.84, 0.84)
 			sprite.position.y = -18.0
+		"crystal_slime":
+			sprite.texture = preload("res://assets/characters/forest_slime_sheet.svg")
+			sprite.scale = Vector2(0.88, 0.88)
+			sprite.position.y = -18.0
+			sprite.modulate = Color(0.48, 0.86, 1.0, 1.0)
+		"crystal_beetle":
+			sprite.texture = preload("res://assets/characters/thorn_beetle_sheet.svg")
+			sprite.scale = Vector2(0.90, 0.90)
+			sprite.position.y = -18.0
+			sprite.modulate = Color(0.65, 0.83, 1.0, 1.0)
+		"crystal_warden":
+			sprite.texture = preload("res://assets/characters/ruin_guardian_sheet.svg")
+			sprite.scale = Vector2(1.08, 1.08)
+			sprite.modulate = Color(0.56, 0.85, 1.0, 1.0)
+			sprite.position.y = -38.0
+			_base_sprite_y = -38.0
 		"spore_shroom":
 			sprite.texture = preload("res://assets/characters/spore_shroom_sheet.svg")
 			sprite.scale = Vector2(0.95, 0.95)
@@ -177,9 +219,10 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_bob_time += delta
-	var pace := 10.0 if mob_kind == "moss_wolf" else (3.4 if mob_kind == "ruin_guardian" else 6.0)
+	var is_boss := mob_kind == "ruin_guardian" or mob_kind == "crystal_warden"
+	var pace := 10.0 if mob_kind == "moss_wolf" else (3.4 if is_boss else 6.0)
 	var bounce := sin(_bob_time * pace)
-	var base_scale := 1.42 if mob_kind == "ruin_guardian" else (0.85 if mob_kind == "forest_slime" else 0.82)
+	var base_scale := 1.42 if is_boss else (0.85 if mob_kind == "forest_slime" or mob_kind == "crystal_slime" else 0.88)
 	sprite.scale.y = base_scale + absf(bounce) * (0.07 if velocity.length() > 5.0 else 0.028)
 	sprite.scale.x = base_scale - absf(bounce) * (0.03 if velocity.length() > 5.0 else 0.012)
 	sprite.position.y = _base_sprite_y + sin(_bob_time * pace * 0.65) * (2.8 if velocity.length() > 5.0 else 1.2)
@@ -191,6 +234,12 @@ func _process(delta: float) -> void:
 		sprite.modulate = Color(1.0, 0.58, 0.52, 1.0)
 	elif mob_kind == "ruin_guardian":
 		sprite.modulate = Color(0.78, 0.76, 1.0, 1.0)
+	elif mob_kind == "crystal_slime":
+		sprite.modulate = Color(0.48, 0.86, 1.0, 1.0)
+	elif mob_kind == "crystal_beetle":
+		sprite.modulate = Color(0.65, 0.83, 1.0, 1.0)
+	elif mob_kind == "crystal_warden":
+		sprite.modulate = Color(0.56, 0.85, 1.0, 1.0)
 	else:
 		sprite.modulate = Color.WHITE
 
@@ -231,6 +280,11 @@ func _die() -> void:
 		player.skill_points += 2
 		player._emit_progression()
 		SaveManager.save_game(player.export_save_data())
+	elif mob_kind == "crystal_warden" and player != null:
+		player.collect_material("arcane_core", 5)
+		player.skill_points += 1
+		player._emit_progression()
+		SaveManager.save_game(player.export_save_data())
 	var drop_position := position
 	var orb := XP_ORB_SCENE.instantiate() as Area2D
 	orb.position = drop_position + Vector2(-9, -4)
@@ -245,12 +299,13 @@ func _die() -> void:
 func _draw() -> void:
 	if _dead:
 		return
-	var bar_width := 86.0 if mob_kind == "ruin_guardian" else (42.0 if mob_kind == "thorn_beetle" else 34.0)
-	var bar_y := -92.0 if mob_kind == "ruin_guardian" else (-66.0 if mob_kind != "forest_slime" else -38.0)
+	var is_boss := mob_kind == "ruin_guardian" or mob_kind == "crystal_warden"
+	var bar_width := 86.0 if is_boss else (42.0 if mob_kind == "thorn_beetle" or mob_kind == "crystal_beetle" else 34.0)
+	var bar_y := -92.0 if is_boss else (-66.0 if mob_kind != "forest_slime" and mob_kind != "crystal_slime" else -38.0)
 	draw_rect(Rect2(-bar_width * 0.5, bar_y, bar_width, 5.0), Color(0.08, 0.10, 0.09, 0.9), true)
 	draw_rect(Rect2(-bar_width * 0.5 + 1.0, bar_y + 1.0, (bar_width - 2.0) * (float(health) / float(max_health)), 3.0), Color(0.40, 0.83, 0.43), true)
-	if mob_kind == "thorn_beetle" or mob_kind == "ruin_guardian":
-		draw_circle(Vector2(0, bar_y - 5.0), 3.0 if mob_kind == "ruin_guardian" else 2.0, Color(0.92, 0.80, 0.48))
-	if mob_kind == "ruin_guardian":
-		var title := "СТРАЖ ДРЕВНИХ РУИН"
-		draw_string(ThemeDB.fallback_font, Vector2(-60, bar_y - 10), title, HORIZONTAL_ALIGNMENT_CENTER, 120, 10, Color(0.86, 0.84, 1.0))
+	if mob_kind == "thorn_beetle" or mob_kind == "ruin_guardian" or mob_kind == "crystal_beetle" or mob_kind == "crystal_warden":
+		draw_circle(Vector2(0, bar_y - 5.0), 3.0 if is_boss else 2.0, Color(0.92, 0.80, 0.48))
+	if mob_kind == "ruin_guardian" or mob_kind == "crystal_warden":
+		var title := "СТРАЖ ДРЕВНИХ РУИН" if mob_kind == "ruin_guardian" else "ХРАНИТЕЛЬ КРИСТАЛЬНОГО ЯДРА"
+		draw_string(ThemeDB.fallback_font, Vector2(-82, bar_y - 10), title, HORIZONTAL_ALIGNMENT_CENTER, 164, 10, Color(0.78, 0.91, 1.0))
