@@ -582,7 +582,7 @@ func _nearest_interactable(allowed_types: Array[String]) -> Node2D:
 	return best
 
 func _interact_nearest() -> void:
-	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith", "cave_portal"])
+	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith", "resident", "cave_portal"])
 	if best == null:
 		_show_notice("Подойди к NPC и нажми F. Для сбора ресурсов используй E.")
 		return
