@@ -40,6 +40,7 @@ func setup(player_ref: SlimePlayer) -> void:
 	_create_elder()
 	_create_gathering_nodes()
 	_create_ruins_landmark()
+	_create_cavern_portal()
 	_create_hud()
 	_refresh_village_visuals()
 	if not player.intro_seen:
@@ -260,6 +261,66 @@ func _create_ruins_landmark() -> void:
 	ruins.add_child(label)
 	add_child(ruins)
 
+func _create_cavern_portal() -> void:
+	var portal := Node2D.new()
+	portal.name = "CrystalCavernPortal"
+	portal.position = Vector2(2700, 800)
+	portal.z_index = 1
+	portal.add_to_group("campaign_interactables")
+	portal.set_meta("interact_type", "cave_portal")
+
+	var glow := Polygon2D.new()
+	glow.polygon = PackedVector2Array([
+		Vector2(-42, 4), Vector2(-36, -52), Vector2(-20, -86),
+		Vector2(0, -98), Vector2(20, -86), Vector2(36, -52),
+		Vector2(42, 4), Vector2(20, 24), Vector2(-20, 24)
+	])
+	glow.color = Color(0.10, 0.54, 0.83, 0.26)
+	portal.add_child(glow)
+
+	var outer_ring := Polygon2D.new()
+	outer_ring.polygon = PackedVector2Array([
+		Vector2(-29, 6), Vector2(-26, -48), Vector2(-13, -71),
+		Vector2(0, -80), Vector2(13, -71), Vector2(26, -48),
+		Vector2(29, 6), Vector2(0, 20)
+	])
+	outer_ring.color = Color(0.24, 0.68, 0.91, 0.96)
+	portal.add_child(outer_ring)
+
+	var inner_opening := Polygon2D.new()
+	inner_opening.polygon = PackedVector2Array([
+		Vector2(-20, 4), Vector2(-18, -43), Vector2(-9, -61),
+		Vector2(0, -68), Vector2(9, -61), Vector2(18, -43),
+		Vector2(20, 4), Vector2(0, 12)
+	])
+	inner_opening.color = Color(0.035, 0.075, 0.15, 1.0)
+	portal.add_child(inner_opening)
+
+	var rune := Polygon2D.new()
+	rune.polygon = PackedVector2Array([
+		Vector2(0, -54), Vector2(7, -39), Vector2(0, -25),
+		Vector2(-7, -39)
+	])
+	rune.color = Color(0.74, 0.96, 1.0, 1.0)
+	portal.add_child(rune)
+
+	for side in [-1, 1]:
+		var shard := Polygon2D.new()
+		shard.polygon = PackedVector2Array([
+			Vector2(0, 14), Vector2(-7, -10), Vector2(0, -39),
+			Vector2(8, -8)
+		])
+		shard.position = Vector2(float(side) * 40.0, 0.0)
+		shard.scale.x = float(side)
+		shard.color = Color(0.31, 0.78, 0.96, 0.9)
+		portal.add_child(shard)
+
+	var label := _world_label("КРИСТАЛЬНЫЙ ГРОТ · F", Color(0.70, 0.91, 1.0), 10)
+	label.position = Vector2(-90, -120)
+	portal.add_child(label)
+	add_child(portal)
+	_interactables.append(portal)
+
 func _create_hud() -> void:
 	_canvas = CanvasLayer.new()
 	_canvas.layer = 5
@@ -416,7 +477,7 @@ func _nearest_interactable(allowed_types: Array[String]) -> Node2D:
 	return best
 
 func _interact_nearest() -> void:
-	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith"])
+	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith", "cave_portal"])
 	if best == null:
 		_show_notice("Подойди к NPC и нажми F. Для сбора ресурсов используй E.")
 		return
@@ -429,6 +490,29 @@ func _interact_nearest() -> void:
 			_talk_to_merchant()
 		"blacksmith":
 			_talk_to_blacksmith()
+		"cave_portal":
+			_enter_crystal_cavern()
+
+func _enter_crystal_cavern() -> void:
+	if player == null:
+		return
+	player.return_position = player.global_position
+	player.world_location = "crystal_cavern"
+	player.global_position = Vector2(1536.0, 1380.0)
+	if not SaveManager.save_game(player.export_save_data()):
+		player.world_location = "forest"
+		player.global_position = player.return_position
+		_show_notice("Не удалось сохранить переход в пещеру.")
+		return
+	SaveManager.load_requested = true
+	var change_error: Error = get_tree().change_scene_to_file("res://scenes/crystal_cavern.tscn")
+	if change_error != OK:
+		SaveManager.load_requested = false
+		player.world_location = "forest"
+		player.global_position = player.return_position
+		SaveManager.save_game(player.export_save_data())
+		push_error("Не удалось войти в Кристальный грот: %s" % error_string(change_error))
+		_show_notice("Не удалось открыть Кристальный грот.")
 
 func _gather_nearest() -> void:
 	var best := _nearest_interactable(["wood", "stone", "arcane_core"])
