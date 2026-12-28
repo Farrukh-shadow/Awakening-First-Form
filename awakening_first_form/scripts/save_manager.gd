@@ -5,7 +5,7 @@ const SAVE_BACKUP_PATH := "user://awakening_save.json.bak"
 const SAVE_TEMP_PATH := "user://awakening_save.json.tmp"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
-const CURRENT_SAVE_VERSION := 6
+const CURRENT_SAVE_VERSION := 7
 
 var load_requested: bool = false
 var last_load_used_backup: bool = false
@@ -118,6 +118,10 @@ func _migrate_save(source: Dictionary) -> Dictionary:
 		data["world_location"] = "forest"
 	if not data.has("return_position"):
 		data["return_position"] = [2600.0, 950.0]
+	if not data.has("world_time_seconds"):
+		data["world_time_seconds"] = 80.0
+	if not data.has("market_supply_quest"):
+		data["market_supply_quest"] = 0
 	return data
 
 func delete_save() -> void:
