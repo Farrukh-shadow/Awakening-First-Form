@@ -28,3 +28,6 @@ jobs:
 
       - name: Test clickable gameplay UI
         run: godot --headless --path awakening_first_form res://tests/ui_click_test.tscn
+
+      - name: Instantiate and validate Crystal Grotto
+        run: godot --headless --path awakening_first_form res://tests/location_smoke_test.tscn
