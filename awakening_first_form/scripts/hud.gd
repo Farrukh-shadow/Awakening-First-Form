@@ -31,6 +31,7 @@ var region_banner: PanelContainer
 var region_banner_label: Label
 var _status_tween: Tween
 var _displayed_level: int = 0
+var _clock_refresh_timer: float = 0.0
 
 const UI_ICON_WATER: Texture2D = preload("res://assets/ui/skill_water.png")
 const UI_ICON_BURST: Texture2D = preload("res://assets/ui/skill_burst.png")
@@ -45,6 +46,12 @@ const SETTINGS_RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud()
+
+func _process(delta: float) -> void:
+	_clock_refresh_timer += delta
+	if _clock_refresh_timer >= 1.0:
+		_clock_refresh_timer = 0.0
+		_update_region_banner()
 
 func set_player(player: SlimePlayer) -> void:
 	_player = player
@@ -221,9 +228,9 @@ func _build_region_banner(root: Control) -> void:
 	region_banner.anchor_right = 0.5
 	region_banner.anchor_top = 0.0
 	region_banner.anchor_bottom = 0.0
-	region_banner.offset_left = -132
+	region_banner.offset_left = -168
 	region_banner.offset_top = 14
-	region_banner.offset_right = 132
+	region_banner.offset_right = 168
 	region_banner.offset_bottom = 58
 	var style := _make_panel_style(Color(0.02, 0.07, 0.06, 0.84))
 	style.border_color = Color(0.48, 0.72, 0.51, 0.78)
@@ -245,11 +252,14 @@ func _build_region_banner(root: Control) -> void:
 func _update_region_banner() -> void:
 	if _player == null or not is_instance_valid(region_banner_label):
 		return
+	var hour: int = int(floor(_player.world_time_seconds / 10.0)) % 24
+	var minute: int = int(floor(fmod(_player.world_time_seconds, 10.0) * 6.0))
+	var clock_text := "%02d:%02d" % [hour, minute]
 	if _player.world_location == "crystal_cavern":
-		region_banner_label.text = "КРИСТАЛЬНЫЙ ГРОТ"
+		region_banner_label.text = "КРИСТАЛЬНЫЙ ГРОТ · " + clock_text
 		region_banner_label.add_theme_color_override("font_color", Color(0.73, 0.91, 1.0))
 	else:
-		region_banner_label.text = "ЗЕЛЁНЫЙ ПРЕДЕЛ"
+		region_banner_label.text = "ЗЕЛЁНЫЙ ПРЕДЕЛ · " + clock_text
 		region_banner_label.add_theme_color_override("font_color", Color(0.86, 0.96, 0.76))
 
 func _make_count_badge(root: Control, top_right_offset: Vector2, initial_text: String, badge_color: Color) -> Label:
