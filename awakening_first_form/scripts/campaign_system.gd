@@ -23,8 +23,10 @@ var _notification: Label
 
 func setup(player_ref: SlimePlayer) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("campaign_system")
 	player = player_ref
-	_create_dragon()
+	if not player.dragon_absorbed:
+		_create_dragon()
 	_create_elder()
 	_create_gathering_nodes()
 	_create_ruins_landmark()
@@ -48,12 +50,19 @@ func _process(delta: float) -> void:
 		if _notification_timer <= 0.0 and is_instance_valid(_notification):
 			_notification.visible = false
 
+func is_modal_open() -> bool:
+	return is_instance_valid(_overlay) and _overlay.visible
+
+func close_modal_from_hud() -> void:
+	if is_modal_open():
+		_close_modal()
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
-	if _overlay != null and _overlay.visible:
+	if is_modal_open():
 		if key == KEY_ESCAPE:
 			_close_modal()
 			get_viewport().set_input_as_handled()
@@ -62,6 +71,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F:
 			_interact_nearest()
 			get_viewport().set_input_as_handled()
+		KEY_N:
+			if player != null and player.dragon_absorbed:
+				_talk_to_inner_dragon()
+				get_viewport().set_input_as_handled()
 		KEY_B:
 			_open_settlement()
 			get_viewport().set_input_as_handled()
@@ -160,7 +173,7 @@ func _create_gathering_nodes() -> void:
 func _create_ruins_landmark() -> void:
 	var ruins := Node2D.new()
 	ruins.name = "ForgottenRuinsLandmark"
-	ruins.position = Vector2(2580, 1345)
+	ruins.position = Vector2(2480, 1030)
 	ruins.z_index = -1
 	var left_pillar := Polygon2D.new()
 	left_pillar.polygon = PackedVector2Array([Vector2(-62,-6), Vector2(-58,-86), Vector2(-39,-104), Vector2(-19,-87), Vector2(-16,-5)])
@@ -333,6 +346,7 @@ func _gather_node(node: Node2D, kind: String, label: String) -> void:
 	node.set_meta("active", false)
 	_resource_timers[node.get_instance_id()] = 24.0
 	_show_notice("Получено: %s ×%d" % [label, amount])
+	SaveManager.save_game(player.export_save_data())
 
 func _start_intro() -> void:
 	if player.intro_seen or _overlay.visible:
@@ -343,6 +357,19 @@ func _start_intro() -> void:
 		"Впереди мерцает древняя печать. Из глубины доносится спокойный, но могущественный голос: «Эй, маленький слизень... Ты меня слышишь?» Подойди к дракону и нажми F, чтобы поговорить."
 	]
 	_dialogue_reward = "opening"
+	_dialogue_index = 0
+	_show_dialogue_line()
+
+func _talk_to_inner_dragon() -> void:
+	if player == null:
+		return
+	_dialogue_title = "ВНУТРЕННЕЕ ЯДРО · ГОЛОС ВЕЛДОРА"
+	_dialogue_lines = [
+		"Я здесь, %s. Пока я не могу говорить с тобой так, как раньше: моя сущность удерживается внутри твоего ядра." % player.player_name,
+		"Не пытайся разрушить печать силой. Стань сильнее, изучи собственные способности и найди древние знания. Когда-нибудь мы сможем открыть путь наружу.",
+		"Я буду наблюдать и подсказывать, когда почувствую знакомую магию. А пока наш договор остаётся между нами."
+	]
+	_dialogue_reward = ""
 	_dialogue_index = 0
 	_show_dialogue_line()
 
