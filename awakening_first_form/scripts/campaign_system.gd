@@ -18,6 +18,7 @@ var _modal: PanelContainer
 var _modal_content: VBoxContainer
 var _modal_scroll: ScrollContainer
 var _hint: Label
+var _minimap: Control
 var _dragon: Node2D
 var _interactables: Array[Node2D] = []
 var _resource_timers: Dictionary = {}
