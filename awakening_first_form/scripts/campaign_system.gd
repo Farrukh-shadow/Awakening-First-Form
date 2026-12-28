@@ -273,6 +273,7 @@ func _create_hud() -> void:
 	_canvas.add_child(_root)
 	_hint = Label.new()
 	_hint.text = "F: поговорить   ·   E: собрать ресурсы   ·   B: поселение   ·   V: эволюция   ·   J: навыки"
+	_hint.visible = false
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.position = Vector2(300, 508)
 	_hint.add_theme_font_size_override("font_size", 10)
