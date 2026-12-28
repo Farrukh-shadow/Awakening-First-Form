@@ -24,6 +24,8 @@ const BURST_EFFECT_SCRIPT: Script = preload("res://scripts/ability_effect.gd")
 var health: int = 100
 var player_name: String = "Путник"
 var dragon_absorbed: bool = false
+var world_location: String = "forest"
+var return_position: Vector2 = Vector2(2600.0, 950.0)
 var level: int = 1
 var current_xp: int = 0
 var xp_to_next: int = 30
@@ -471,6 +473,8 @@ func export_save_data() -> Dictionary:
 		"intro_seen": intro_seen,
 		"player_name": player_name,
 		"dragon_absorbed": dragon_absorbed,
+		"world_location": world_location,
+		"return_position": [return_position.x, return_position.y],
 		"great_sage_unlocked": great_sage_unlocked,
 		"predator_unlocked": predator_unlocked,
 		"gluttony_unlocked": gluttony_unlocked,
@@ -516,6 +520,12 @@ func import_save_data(data: Dictionary) -> void:
 	if player_name.is_empty():
 		player_name = "Путник"
 	dragon_absorbed = bool(data.get("dragon_absorbed", story_stage >= 1))
+	world_location = str(data.get("world_location", "forest"))
+	if world_location != "crystal_cavern":
+		world_location = "forest"
+	var saved_return_position: Variant = data.get("return_position", [])
+	if saved_return_position is Array and saved_return_position.size() >= 2:
+		return_position = Vector2(float(saved_return_position[0]), float(saved_return_position[1]))
 	great_sage_unlocked = bool(data.get("great_sage_unlocked", false))
 	predator_unlocked = bool(data.get("predator_unlocked", false))
 	gluttony_unlocked = bool(data.get("gluttony_unlocked", false))
