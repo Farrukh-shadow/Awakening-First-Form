@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3072" height="1800" viewBox="0 0 3072 1800">
+<defs>
+  <pattern id="stone" width="48" height="48" patternUnits="userSpaceOnUse">
+    <rect width="48" height="48" fill="#26344b"/>
+    <path d="M0 5H20M24 5H47M8 28H32M36 28H48M0 44H12" stroke="#394a64" stroke-width="3"/>
+    <path d="M5 10H17V14H5ZM29 33H42V37H29Z" fill="#1d2b42"/>
+    <rect x="21" y="18" width="5" height="3" fill="#536581" opacity=".8"/>
+    <rect x="4" y="36" width="4" height="3" fill="#64728a" opacity=".5"/>
+    <rect x="39" y="13" width="5" height="3" fill="#718098" opacity=".45"/>
+  </pattern>
+  <pattern id="crystalDust" width="96" height="96" patternUnits="userSpaceOnUse">
+    <rect x="12" y="17" width="5" height="5" fill="#466f98" opacity=".5"/>
+    <rect x="48" y="64" width="6" height="6" fill="#398ec3" opacity=".45"/>
+    <rect x="81" y="27" width="4" height="4" fill="#8bc8e8" opacity=".55"/>
+    <path d="M25 79l5 -9 5 9zM66 12l4 -8 4 8z" fill="#526f96" opacity=".6"/>
+  </pattern>
+  <pattern id="orePath" width="32" height="32" patternUnits="userSpaceOnUse">
+    <rect width="32" height="32" fill="#41506b"/>
+    <path d="M2 5h11v4H2zM18 18h10v4H18zM5 26h6v3H5z" fill="#586a89"/>
+    <rect x="14" y="9" width="4" height="4" fill="#69c8e8"/>
+    <rect x="27" y="5" width="3" height="3" fill="#b0eaff"/>
+    <rect x="2" y="18" width="4" height="4" fill="#4a9cc8"/>
+  </pattern>
+  <clipPath id="field">
+    <polygon points="1536,72 3200,904 1536,1736 -128,904"/>
+  </clipPath>
+  <radialGradient id="glow">
+    <stop offset="0" stop-color="#50dfff" stop-opacity=".45"/>
+    <stop offset=".55" stop-color="#2a89c4" stop-opacity=".18"/>
+    <stop offset="1" stop-color="#172742" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="3072" height="1800" fill="#0c1729"/>
+<g clip-path="url(#field)">
+  <rect width="3072" height="1800" fill="url(#stone)"/>
+  <rect width="3072" height="1800" fill="url(#crystalDust)"/>
+  <ellipse cx="1536" cy="900" rx="970" ry="540" fill="url(#glow)"/>
+  <path d="M250 1350C520 1210 700 1100 900 1010S1220 900 1470 865 1920 720 2180 600 2600 510 2900 340" fill="none" stroke="#111e35" stroke-width="145"/>
+  <path d="M250 1350C520 1210 700 1100 900 1010S1220 900 1470 865 1920 720 2180 600 2600 510 2900 340" fill="none" stroke="url(#orePath)" stroke-width="112"/>
+  <path d="M250 1350C520 1210 700 1100 900 1010S1220 900 1470 865 1920 720 2180 600 2600 510 2900 340" fill="none" stroke="#72c9e6" stroke-width="4" stroke-dasharray="14 24" opacity=".45"/>
+  <path d="M1470 865C1540 970 1620 1080 1720 1160" fill="none" stroke="#101c33" stroke-width="76"/>
+  <path d="M1470 865C1540 970 1620 1080 1720 1160" fill="none" stroke="url(#orePath)" stroke-width="58"/>
+  <path d="M800 1010C850 1180 890 1310 1020 1430" fill="none" stroke="#14314a" stroke-width="54"/>
+  <path d="M800 1010C850 1180 890 1310 1020 1430" fill="none" stroke="#23506b" stroke-width="34"/>
+  <path d="M800 1010C850 1180 890 1310 1020 1430" fill="none" stroke="#54b5d5" stroke-width="3" stroke-dasharray="9 16"/>
+  <g fill="#111e36" stroke="#0a1427" stroke-width="8">
+    <path d="M150 360L192 240 240 210 270 320 248 480 190 525Z"/>
+    <path d="M520 240L570 110 622 82 664 205 640 365 578 390Z"/>
+    <path d="M1030 230L1072 95 1125 56 1165 190 1145 345 1080 385Z"/>
+    <path d="M1800 180L1842 62 1896 35 1935 155 1910 308 1850 355Z"/>
+    <path d="M2400 260L2455 130 2510 95 2545 225 2520 380 2460 420Z"/>
+    <path d="M2860 500L2900 380 2950 350 2990 480 2970 620 2905 640Z"/>
+    <path d="M100 1500L150 1380 200 1350 245 1490 220 1650 150 1690Z"/>
+    <path d="M2600 1500L2650 1370 2705 1340 2745 1475 2720 1640 2650 1680Z"/>
+  </g>
+  <g>
+    <path d="M450 910L482 680 530 540 584 705 612 920Z" fill="#2c8fc1" stroke="#14304f" stroke-width="9"/>
+    <path d="M482 680L530 540 548 746 512 814Z" fill="#9cecff"/>
+    <path d="M530 540L584 705 552 810 548 746Z" fill="#4ab7df"/>
+    <path d="M2260 820L2298 590 2345 485 2398 635 2420 825Z" fill="#317fae" stroke="#122d4e" stroke-width="9"/>
+    <path d="M2298 590L2345 485 2360 715 2325 770Z" fill="#b1f1ff"/>
+    <path d="M2345 485L2398 635 2360 715Z" fill="#53c7ec"/>
+    <path d="M1240 570L1272 405 1314 340 1350 460 1375 575Z" fill="#365b9d" stroke="#162b55" stroke-width="8"/>
+    <path d="M1272 405L1314 340 1326 500 1296 530Z" fill="#9daaff"/>
+    <path d="M1314 340L1350 460 1326 500Z" fill="#6078d5"/>
+    <path d="M1860 1240L1890 1085 1935 1010 1975 1120 2000 1260Z" fill="#285e93" stroke="#102748" stroke-width="8"/>
+    <path d="M1890 1085L1935 1010 1944 1160 1912 1200Z" fill="#90dbf5"/>
+    <path d="M1935 1010L1975 1120 1944 1160Z" fill="#3ba5db"/>
+  </g>
+  <g fill="#223f67" stroke="#101f3b" stroke-width="6">
+    <path d="M730 510L760 430 792 390 812 495 790 580Z"/>
+    <path d="M825 590L856 510 889 470 914 565 890 655Z"/>
+    <path d="M1530 370L1555 285 1590 248 1610 350 1588 430Z"/>
+    <path d="M2090 425L2118 350 2150 310 2174 405 2150 485Z"/>
+    <path d="M2550 1150L2580 1060 2610 1030 2632 1135 2615 1220Z"/>
+  </g>
+  <g fill="#b2eeff">
+    <rect x="502" y="620" width="7" height="7"/><rect x="520" y="655" width="6" height="6"/>
+    <rect x="2314" y="570" width="7" height="7"/><rect x="2344" y="618" width="6" height="6"/>
+    <rect x="1284" y="390" width="7" height="7"/><rect x="1310" y="438" width="6" height="6"/>
+    <rect x="1910" y="1065" width="7" height="7"/><rect x="1938" y="1115" width="6" height="6"/>
+  </g>
+  <g fill="none" stroke="#49c8f1" stroke-width="5" opacity=".72">
+    <circle cx="1536" cy="900" r="115"/>
+    <circle cx="1536" cy="900" r="92" stroke-dasharray="12 16"/>
+    <path d="M1536 760L1556 795 1536 830 1516 795Z"/>
+    <path d="M1396 900L1431 880 1466 900 1431 920Z"/>
+    <path d="M1606 900L1641 880 1676 900 1641 920Z"/>
+    <path d="M1536 970L1556 1005 1536 1040 1516 1005Z"/>
+  </g>
+</g>
+<path d="M1536 72L3200 904L1536 1736L-128 904Z" fill="none" stroke="#091323" stroke-width="22"/>
+<path d="M1536 82L3178 904L1536 1726L-108 904Z" fill="none" stroke="#3b637e" stroke-width="5" stroke-dasharray="25 18" opacity=".9"/>
+</svg>
