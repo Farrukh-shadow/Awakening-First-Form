@@ -2,7 +2,7 @@
 
 This document separates original art already included in the repository from public free packs that can be integrated in future map passes.
 
-## Original assets included in v0.8.0
+## Original assets included in v0.9.0
 
 These project-specific SVGs are included directly in the repository:
 
@@ -44,4 +44,4 @@ The official pack pages list the following licences and contents. These are reco
 
 ## Integration note
 
-The new v0.8.0 terrain, tree, monster and NPC art currently used by the game is original SVG art made for this repository. The third-party packs above have been researched and licence-checked, but their ZIP archives have **not** been imported into the project yet. This avoids silently mixing a top-down tile set with the current angled/isometric-style map before its tile scale, grid and art palette have been aligned. Their sources are recorded here so they can be integrated as coherent forest, village and dungeon regions in a later pass.
+The v0.9.0 forest and cavern terrain, tree, monster and NPC art currently used by the game is original SVG art made for this repository. The third-party packs above have been researched and licence-checked, but their ZIP archives have **not** been imported into the project yet. This avoids silently mixing a top-down tile set with the current angled/isometric-style map before its tile scale, grid and art palette have been aligned. Their sources are recorded here so they can be integrated as coherent forest, village and dungeon regions in a later pass.
