@@ -20,6 +20,7 @@ var _rng := RandomNumberGenerator.new()
 var _campaign: Node2D
 var _spawn_timer: float = 18.0
 var _spawn_round: int = 0
+var _autosave_timer: float = 45.0
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -42,6 +43,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_autosave_timer -= delta
+	if _autosave_timer <= 0.0 and is_instance_valid(_player) and _player.intro_seen and not _player.player_name.is_empty():
+		_save_progress()
+		_autosave_timer = 45.0
+
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0 or not is_instance_valid(_player):
 		return
@@ -49,9 +55,12 @@ func _process(delta: float) -> void:
 	var active_count := get_tree().get_nodes_in_group("enemies").size()
 	if active_count >= 30:
 		return
-	var spawn_points: Array[Vector2] = [Vector2(650, 520), Vector2(2450, 570), Vector2(2550, 1450), Vector2(780, 1380), Vector2(1950, 1520), Vector2(1070, 520)]
+	var spawn_points: Array[Vector2] = [
+		Vector2(690, 680), Vector2(2410, 680), Vector2(2520, 1000),
+		Vector2(820, 1170), Vector2(1930, 1300), Vector2(1170, 570)
+	]
 	var kinds: Array[String] = ["forest_slime", "moss_wolf", "spore_shroom", "thorn_beetle"]
-	var pos := spawn_points[_spawn_round % spawn_points.size()]
+	var pos: Vector2 = spawn_points[_spawn_round % spawn_points.size()]
 	_spawn_round += 1
 	if _player.global_position.distance_to(pos) < 280.0:
 		return
@@ -60,12 +69,22 @@ func _process(delta: float) -> void:
 	enemy.position = pos
 	add_child(enemy)
 
+func _save_progress() -> void:
+	if not is_instance_valid(_player):
+		return
+	if not _player.player_name.is_empty():
+		SaveManager.save_game(_player.export_save_data())
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_progress()
+
 func _spawn_ruin_guardian() -> void:
 	if _player != null and _player.guardian_defeated:
 		return
 	var boss := ENEMY_SCENE.instantiate() as ForestSlime
 	boss.configure("ruin_guardian")
-	boss.position = Vector2(2635, 1350)
+	boss.position = Vector2(2480, 1100)
 	add_child(boss)
 
 func _create_ground() -> void:
@@ -131,7 +150,7 @@ func _spawn_trees() -> void:
 		Vector2(2300, 1230), Vector2(1140, 1390), Vector2(920, 850), Vector2(1850, 520),
 		Vector2(2280, 1010), Vector2(1380, 1490), Vector2(780, 600), Vector2(2200, 1250),
 		Vector2(2510, 710), Vector2(850, 1250), Vector2(550, 690), Vector2(2620, 1040),
-		Vector2(600, 1120), Vector2(2100, 500), Vector2(2700, 840), Vector2(1740, 1510)
+		Vector2(600, 1120), Vector2(2100, 500), Vector2(2700, 840), Vector2(1740, 1510), Vector2(2480, 1100)
 	]
 	var created := 0
 	var attempts := 0
@@ -143,6 +162,10 @@ func _spawn_trees() -> void:
 		if diamond_score > 0.91:
 			continue
 		if candidate.distance_to(WORLD_CENTER) < 280.0:
+			continue
+		# Keep the main trail clear so randomly placed trees do not block navigation.
+		var road_center_y: float = candidate.x * 0.50 + 140.0
+		if absf(candidate.y - road_center_y) < 118.0:
 			continue
 		var too_close_to_spawn := false
 		for protected_position in protected_positions:
