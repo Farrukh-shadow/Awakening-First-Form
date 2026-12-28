@@ -99,6 +99,7 @@ func _create_ground() -> void:
 
 func _create_player_and_hud() -> void:
 	_hud = CanvasLayer.new()
+	_hud.name = "GameHUD"
 	_hud.set_script(HUD_SCRIPT)
 	add_child(_hud)
 
