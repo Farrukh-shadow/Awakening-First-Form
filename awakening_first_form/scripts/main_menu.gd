@@ -1,6 +1,7 @@
 extends Control
 
 const GAME_SCENE := "res://scenes/main.tscn"
+const PROLOGUE_SCENE := "res://scenes/prologue.tscn"
 const SLIME_TEXTURE: Texture2D = preload("res://assets/characters/slime_player.png")
 const GROUND_TEXTURE: Texture2D = preload("res://assets/environment/forest_ground_large.png")
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900)]
@@ -89,7 +90,7 @@ func _build_main_layout() -> void:
 	left.add_child(_menu_buttons)
 
 	_add_menu_button("НОВАЯ ИГРА", _on_new_game_pressed, true)
-	_add_menu_button("ЗАГРУЗИТЬ ИГРУ", _on_load_game_pressed, false, not SaveManager.has_save())
+	_add_menu_button("ЗАГРУЗИТЬ ИГРУ", _on_load_game_pressed)
 	_add_menu_button("НАСТРОЙКИ", _show_settings)
 	_add_menu_button("О РАЗРАБОТЧИКАХ", _show_about)
 	_add_menu_button("ВЫХОД", _on_exit_pressed)
@@ -237,7 +238,7 @@ func _show_about() -> void:
 	_center_control(_modal_panel, 500.0, 320.0)
 	_modal_content.add_child(_label("О РАЗРАБОТЧИКАХ", 26, Color(0.78, 0.97, 0.83)))
 	_modal_content.add_child(_label("AWAKENING: FIRST FORM", 18, Color(0.94, 1.0, 0.91)))
-	_modal_content.add_child(_label("Небольшая 2D Action RPG о перерождении\nи эволюции необычного существа.\n\nРазработка: Фаррух + ChatGPT\nДвижок: Godot 4.8 · Язык: GDScript\nВерсия: 0.4.0", 15, Color(0.82, 0.91, 0.83)))
+	_modal_content.add_child(_label("Небольшая 2D Action RPG о перерождении\nи эволюции необычного существа.\n\nРазработка: Фаррух + ChatGPT\nДвижок: Godot 4.8 · Язык: GDScript\nВерсия: 0.7.0", 15, Color(0.82, 0.91, 0.83)))
 	_modal_content.add_child(_make_modal_button("НАЗАД В МЕНЮ", _close_modal, true))
 
 func _open_modal() -> void:
@@ -313,14 +314,32 @@ func _start_new_game() -> void:
 	AudioManager.play_ui_click()
 	SaveManager.delete_save()
 	SaveManager.load_requested = false
-	get_tree().change_scene_to_file(GAME_SCENE)
+	var change_error: Error = get_tree().change_scene_to_file(PROLOGUE_SCENE)
+	if change_error != OK:
+		push_error("Не удалось открыть пролог: %s" % error_string(change_error))
+
+func _show_missing_save() -> void:
+	_open_modal()
+	_clear_modal()
+	_modal_panel.custom_minimum_size = Vector2(480, 250)
+	_center_control(_modal_panel, 480.0, 250.0)
+	_modal_content.add_child(_label("СОХРАНЕНИЕ НЕ НАЙДЕНО", 23, Color(0.94, 0.78, 0.63)))
+	_modal_content.add_child(_label("Сохранение отсутствует или повреждено. Если резервная копия доступна, игра восстановит её автоматически.", 14, Color(0.85, 0.91, 0.85)))
+	_modal_content.add_child(_make_modal_button("НАЧАТЬ НОВУЮ ИГРУ", _start_new_game, true))
+	_modal_content.add_child(_make_modal_button("ЗАКРЫТЬ", _close_modal))
 
 func _on_load_game_pressed() -> void:
 	AudioManager.play_ui_click()
-	if not SaveManager.has_save():
+	var save_data: Dictionary = SaveManager.load_save()
+	if save_data.is_empty():
+		_show_missing_save()
 		return
 	SaveManager.load_requested = true
-	get_tree().change_scene_to_file(GAME_SCENE)
+	var change_error: Error = get_tree().change_scene_to_file(GAME_SCENE)
+	if change_error != OK:
+		SaveManager.load_requested = false
+		push_error("Не удалось загрузить игру: %s" % error_string(change_error))
+		_show_missing_save()
 
 func _on_exit_pressed() -> void:
 	AudioManager.play_ui_click()
