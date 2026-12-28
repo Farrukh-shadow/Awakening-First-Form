@@ -22,6 +22,8 @@ const BURST_EFFECT_SCRIPT: Script = preload("res://scripts/ability_effect.gd")
 @onready var sprite: Sprite2D = $Sprite2D
 
 var health: int = 100
+var player_name: String = "Путник"
+var dragon_absorbed: bool = false
 var level: int = 1
 var current_xp: int = 0
 var xp_to_next: int = 30
@@ -462,6 +464,8 @@ func export_save_data() -> Dictionary:
 		"evolution_stage": evolution_stage,
 		"story_stage": story_stage,
 		"intro_seen": intro_seen,
+		"player_name": player_name,
+		"dragon_absorbed": dragon_absorbed,
 		"great_sage_unlocked": great_sage_unlocked,
 		"predator_unlocked": predator_unlocked,
 		"gluttony_unlocked": gluttony_unlocked,
@@ -503,6 +507,10 @@ func import_save_data(data: Dictionary) -> void:
 	evolution_stage = clampi(int(data.get("evolution_stage", 0)), 0, 2)
 	story_stage = maxi(0, int(data.get("story_stage", 0)))
 	intro_seen = bool(data.get("intro_seen", false))
+	player_name = str(data.get("player_name", player_name)).strip_edges()
+	if player_name.is_empty():
+		player_name = "Путник"
+	dragon_absorbed = bool(data.get("dragon_absorbed", story_stage >= 1))
 	great_sage_unlocked = bool(data.get("great_sage_unlocked", false))
 	predator_unlocked = bool(data.get("predator_unlocked", false))
 	gluttony_unlocked = bool(data.get("gluttony_unlocked", false))
