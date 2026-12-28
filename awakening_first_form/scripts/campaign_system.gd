@@ -600,6 +600,22 @@ func _interact_nearest() -> void:
 		"cave_portal":
 			_enter_crystal_cavern()
 
+func _talk_to_resident(resident: Node2D) -> void:
+	var resident_name := str(resident.get_meta("resident_name", "Житель"))
+	var profession := str(resident.get_meta("profession", "житель"))
+	var role := str(resident.get_meta("resident_role", "resident"))
+	_show_modal("%s · %s" % [resident_name.to_upper(), profession.to_upper()])
+	match role:
+		"gatherer":
+			_modal_content.add_child(_make_label("Я собираю ветки и полезные травы на окраине. В рабочие часы меня можно найти у лесной тропы, вечером я возвращаюсь домой.", 15))
+		"builder":
+			_modal_content.add_child(_make_label("Я помогаю чинить дома и мастерскую. Когда поселение вырастет, нам понадобятся новые материалы и крепкие стены.", 15))
+		"courier":
+			_modal_content.add_child(_make_label("Я разношу вести между домами и площадью. Если ищешь кого-то из жителей, попробуй прийти сюда утром или днём.", 15))
+		_:
+			_modal_content.add_child(_make_label("Я живу в этом поселении. Здесь уже становится безопаснее, но впереди ещё много работы.", 15))
+	_modal_content.add_child(_make_button("ПОПРОЩАТЬСЯ", _close_modal))
+
 func _enter_crystal_cavern() -> void:
 	if player == null:
 		return
