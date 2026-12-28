@@ -5,7 +5,7 @@ const SAVE_BACKUP_PATH := "user://awakening_save.json.bak"
 const SAVE_TEMP_PATH := "user://awakening_save.json.tmp"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
-const CURRENT_SAVE_VERSION := 5
+const CURRENT_SAVE_VERSION := 6
 
 var load_requested: bool = false
 var last_load_used_backup: bool = false
@@ -114,6 +114,10 @@ func _migrate_save(source: Dictionary) -> Dictionary:
 		data["dragon_absorbed"] = int(data.get("story_stage", 0)) >= 1
 	if not data.has("intro_seen"):
 		data["intro_seen"] = bool(data.get("dragon_absorbed", false))
+	if not data.has("world_location"):
+		data["world_location"] = "forest"
+	if not data.has("return_position"):
+		data["return_position"] = [2600.0, 950.0]
 	return data
 
 func delete_save() -> void:
