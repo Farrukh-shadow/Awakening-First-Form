@@ -86,23 +86,27 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	match mob_kind:
 		"moss_wolf":
-			sprite.texture = load("res://assets/characters/moss_wolf.png")
-			sprite.scale = Vector2(0.82, 0.82)
+			sprite.texture = preload("res://assets/characters/moss_wolf_sheet.svg")
+			sprite.scale = Vector2(0.84, 0.84)
 			sprite.position.y = -18.0
 		"spore_shroom":
-			sprite.texture = load("res://assets/characters/spore_shroom.png")
-			sprite.scale = Vector2(0.82, 0.82)
+			sprite.texture = preload("res://assets/characters/spore_shroom_sheet.svg")
+			sprite.scale = Vector2(0.95, 0.95)
 			sprite.position.y = -18.0
 		"thorn_beetle":
-			sprite.texture = load("res://assets/characters/thorn_beetle.png")
-			sprite.scale = Vector2(0.82, 0.82)
+			sprite.texture = preload("res://assets/characters/thorn_beetle_sheet.svg")
+			sprite.scale = Vector2(0.84, 0.84)
 			sprite.position.y = -18.0
 		"ruin_guardian":
-			sprite.texture = load("res://assets/characters/thorn_beetle.png")
-			sprite.scale = Vector2(1.42, 1.42)
+			sprite.texture = preload("res://assets/characters/ruin_guardian_sheet.svg")
+			sprite.scale = Vector2(0.95, 0.95)
 			sprite.modulate = Color(0.78, 0.76, 1.0, 1.0)
 			sprite.position.y = -38.0
 			_base_sprite_y = -38.0
+	# All monster sheets contain four hand-drawn animation frames in a row.
+	sprite.hframes = 4
+	sprite.vframes = 1
+	sprite.frame = 0
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -180,6 +184,9 @@ func _process(delta: float) -> void:
 	sprite.scale.x = base_scale - absf(bounce) * (0.03 if velocity.length() > 5.0 else 0.012)
 	sprite.position.y = _base_sprite_y + sin(_bob_time * pace * 0.65) * (2.8 if velocity.length() > 5.0 else 1.2)
 	sprite.rotation = sin(_bob_time * pace * 0.45) * (0.045 if velocity.length() > 5.0 else 0.018)
+	if sprite.hframes > 1:
+		var frame_rate: float = 7.5 if velocity.length() > 5.0 else 2.4
+		sprite.frame = int(_bob_time * frame_rate) % sprite.hframes
 	if _flash_timer > 0.0:
 		sprite.modulate = Color(1.0, 0.58, 0.52, 1.0)
 	elif mob_kind == "ruin_guardian":
