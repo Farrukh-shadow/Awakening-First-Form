@@ -35,6 +35,8 @@ func _ready() -> void:
 	_create_notice()
 
 func _process(delta: float) -> void:
+	if _player != null:
+		_player.world_time_seconds = fposmod(_player.world_time_seconds + delta, 240.0)
 	_autosave_timer -= delta
 	if _autosave_timer <= 0.0:
 		_save_progress()
