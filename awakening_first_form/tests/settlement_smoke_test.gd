@@ -71,6 +71,15 @@ func _run_settlement_test() -> void:
 		get_tree().quit(1)
 		return
 
+	player.global_position = resident.global_position
+	campaign.call("_interact_nearest")
+	if not bool(campaign.call("is_modal_open")):
+		push_error("Pressing F near a resident did not open the resident dialogue.")
+		await _cleanup(world)
+		get_tree().quit(1)
+		return
+	campaign.call("_close_modal")
+
 	campaign.call("_accept_market_supply_quest")
 	if player.market_supply_quest != 1:
 		push_error("Mira's supply quest did not change to the active state.")
