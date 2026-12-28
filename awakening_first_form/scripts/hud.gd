@@ -186,13 +186,13 @@ func _build_hud() -> void:
 
 	_build_skill_hotbar(root)
 
-	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар", 9, Color(0.73, 0.83, 0.76))
+	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар\nF взаимодействие · N голос Велдора · B поселение · V эволюция · J гримуар", 9, Color(0.73, 0.83, 0.76))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.offset_left = 16
-	controls.offset_top = -35
-	controls.offset_right = 250
-	controls.offset_bottom = -14
+	controls.offset_top = -48
+	controls.offset_right = 560
+	controls.offset_bottom = -12
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(controls)
 
