@@ -27,6 +27,9 @@ var _dialogue_index: int = 0
 var _dialogue_reward: String = ""
 var _dialogue_title: String = "ВЕЛДОР · ДРЕВНИЙ ДРАКОН"
 var _village_visuals: Array[Node2D] = []
+var _resident_npcs: Array[Node2D] = []
+var _housing_residents: Array[Node2D] = []
+var _resident_update_timer: float = 0.0
 var _notification_timer: float = 0.0
 var _notification: Label
 var _animation_clock: float = 0.0
@@ -48,6 +51,12 @@ func setup(player_ref: SlimePlayer) -> void:
 
 func _process(delta: float) -> void:
 	_animation_clock += delta
+	if not get_tree().paused and player != null:
+		player.world_time_seconds = fposmod(player.world_time_seconds + delta, 240.0)
+		_resident_update_timer += delta
+		if _resident_update_timer >= 0.15:
+			_resident_update_timer = 0.0
+			_update_resident_routines()
 	for interactable in _interactables:
 		if not is_instance_valid(interactable):
 			continue
@@ -56,7 +65,8 @@ func _process(delta: float) -> void:
 			var base_y: float = float(idle_sprite.get_meta("idle_base_y", idle_sprite.position.y))
 			idle_sprite.position.y = base_y + sin(_animation_clock * 2.2 + interactable.position.x * 0.01) * 1.8
 			if idle_sprite.hframes > 1:
-				idle_sprite.frame = int(_animation_clock * 2.6 + interactable.position.x * 0.004) % idle_sprite.hframes
+				var animation_speed: float = 6.0 if bool(interactable.get_meta("schedule_walking", false)) else 2.2
+				idle_sprite.frame = int(_animation_clock * animation_speed + interactable.position.x * 0.004) % idle_sprite.hframes
 	for instance_id in _resource_timers.keys():
 		_resource_timers[instance_id] = float(_resource_timers[instance_id]) - delta
 		if float(_resource_timers[instance_id]) <= 0.0:
@@ -135,6 +145,13 @@ func _create_elder() -> void:
 	elder.z_index = 2
 	elder.add_to_group("campaign_interactables")
 	elder.set_meta("interact_type", "elder")
+	elder.set_meta("resident_id", "elder_eiren")
+	elder.set_meta("resident_role", "elder")
+	elder.set_meta("resident_name", "Эйрен")
+	elder.set_meta("profession", "старейшина")
+	elder.set_meta("home_position", Vector2(1490, 1140))
+	elder.set_meta("work_position", Vector2(1390, 1010))
+	elder.set_meta("leisure_position", Vector2(1450, 1150))
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite2D"
 	sprite.texture = ELDER_TEXTURE
@@ -145,22 +162,30 @@ func _create_elder() -> void:
 	sprite.vframes = 1
 	sprite.set_meta("idle_base_y", sprite.position.y)
 	elder.add_child(sprite)
-	var label := _world_label("СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
+	var label := _world_label("ЭЙРЕН · СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
 	label.position = Vector2(-54, -90)
 	elder.add_child(label)
 	add_child(elder)
 	_interactables.append(elder)
+	_resident_npcs.append(elder)
 
 	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "ТОРГОВЕЦ", "merchant")
 	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "КУЗНЕЦ", "blacksmith")
 
-func _create_villager_npc(node_name: String, world_position: Vector2, texture: Texture2D, display_name: String, interaction_type: String) -> void:
+func _create_villager_npc(node_name: String, world_position: Vector2, texture: Texture2D, display_name: String, interaction_type: String) -> Node2D:
 	var npc := Node2D.new()
 	npc.name = node_name
 	npc.position = world_position
 	npc.z_index = 2
 	npc.add_to_group("campaign_interactables")
 	npc.set_meta("interact_type", interaction_type)
+	npc.set_meta("resident_id", node_name)
+	npc.set_meta("resident_role", interaction_type)
+	npc.set_meta("resident_name", display_name)
+	npc.set_meta("profession", interaction_type)
+	npc.set_meta("home_position", world_position + Vector2(0, 55))
+	npc.set_meta("work_position", world_position)
+	npc.set_meta("leisure_position", Vector2(1450, 1150))
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite2D"
 	sprite.texture = texture
@@ -176,6 +201,85 @@ func _create_villager_npc(node_name: String, world_position: Vector2, texture: T
 	npc.add_child(label)
 	add_child(npc)
 	_interactables.append(npc)
+	_resident_npcs.append(npc)
+	return npc
+
+func _create_housing_resident(index: int, home_position: Vector2) -> void:
+	var resident_names: Array[String] = ["Лина", "Торен", "Ивар"]
+	var resident_jobs: Array[String] = ["собирательница", "плотник", "курьер"]
+	var resident_roles: Array[String] = ["gatherer", "builder", "courier"]
+	var resident_textures: Array[Texture2D] = [MERCHANT_TEXTURE, BLACKSMITH_TEXTURE, ELDER_TEXTURE]
+	if index < 0 or index >= resident_names.size():
+		return
+	var resident := _create_villager_npc(
+		"VillageResident_%d" % (index + 1),
+		home_position,
+		resident_textures[index],
+		resident_names[index],
+		"resident"
+	)
+	resident.set_meta("resident_role", resident_roles[index])
+	resident.set_meta("profession", resident_jobs[index])
+	resident.set_meta("home_position", home_position + Vector2(0, 34))
+	resident.set_meta("work_position", [
+		Vector2(1300, 1100), Vector2(1715, 1110), Vector2(1630, 1210)
+	][index])
+	resident.set_meta("leisure_position", [
+		Vector2(1460, 1180), Vector2(1510, 1160), Vector2(1600, 1190)
+	][index])
+	_housing_residents.append(resident)
+
+func _sync_residents_to_housing() -> void:
+	if player == null or not player.has_camp:
+		return
+	var house_positions: Array[Vector2] = [
+		Vector2(1524, 1128), Vector2(1598, 1150), Vector2(1672, 1128)
+	]
+	while _housing_residents.size() < mini(player.house_count, house_positions.size()):
+		var resident_index := _housing_residents.size()
+		_create_housing_resident(resident_index, house_positions[resident_index])
+
+func _current_game_hour() -> int:
+	if player == null:
+		return 8
+	return int(floor(player.world_time_seconds / 10.0)) % 24
+
+func _resident_destination(resident: Node2D, hour: int) -> Vector2:
+	var home: Vector2 = resident.get_meta("home_position", resident.position)
+	var work: Vector2 = resident.get_meta("work_position", resident.position)
+	var leisure: Vector2 = resident.get_meta("leisure_position", home)
+	var role := str(resident.get_meta("resident_role", ""))
+	if role == "blacksmith" and player != null and not player.has_workshop:
+		work = Vector2(1450, 1170)
+	elif role == "blacksmith" and player != null and player.has_workshop:
+		work = Vector2(1760, 1115)
+	var shift_start := 8
+	var shift_end := 17
+	if role == "elder":
+		shift_start = 7
+		shift_end = 18
+	elif role == "blacksmith":
+		shift_start = 7
+		shift_end = 17
+	if hour >= shift_start and hour < shift_end:
+		return work
+	if hour >= 17 and hour < 21:
+		return leisure
+	return home
+
+func _update_resident_routines() -> void:
+	var hour := _current_game_hour()
+	for resident in _resident_npcs:
+		if not is_instance_valid(resident):
+			continue
+		var destination := _resident_destination(resident, hour)
+		var previous_position := resident.position
+		resident.position = resident.position.move_toward(destination, 34.0 * 0.15)
+		var is_walking := previous_position.distance_squared_to(resident.position) > 0.01
+		resident.set_meta("schedule_walking", is_walking)
+		var sprite := resident.get_node_or_null("Sprite2D") as Sprite2D
+		if sprite != null and is_walking:
+			sprite.flip_h = resident.position.x < previous_position.x
 
 func _create_gathering_nodes() -> void:
 	var nodes: Array[Dictionary] = [
@@ -491,6 +595,8 @@ func _interact_nearest() -> void:
 			_talk_to_merchant()
 		"blacksmith":
 			_talk_to_blacksmith()
+		"resident":
+			_talk_to_resident(best)
 		"cave_portal":
 			_enter_crystal_cavern()
 
@@ -621,19 +727,50 @@ func _advance_dialogue() -> void:
 	SaveManager.save_game(player.export_save_data())
 
 func _talk_to_elder() -> void:
-	_show_modal("СТАРЕЙШИНА ЛЕСНОЙ ОПУШКИ")
+	_show_modal("ЭЙРЕН · СТАРЕЙШИНА ЛЕСНОЙ ОПУШКИ")
 	_modal_content.add_child(_make_label("Если мы хотим выжить, нам нужно место, где можно укрыться. Собирай брёвна и камень в лесу. Нажми B, чтобы открыть строительство. Каждый новый дом привлечёт жителей, а мастерская позволит поселению расти.", 15))
+	_modal_content.add_child(_make_label("Я слежу за площадью и помогаю жителям. Утром меня обычно можно найти у домов, а днём — возле центральной площади.", 12, Color(0.82, 0.91, 0.78)))
 	_modal_content.add_child(_make_button("ПОНЯТНО", _close_modal, false))
 
 func _talk_to_merchant() -> void:
-	_show_modal("ТОРГОВЕЦ · МИРА")
+	_show_modal("МИРА · ТОРГОВЕЦ")
 	_modal_content.add_child(_make_label("Добро пожаловать! Я собираю припасы для будущего поселения. Когда здесь появятся мастерская и безопасная дорога, мы откроем настоящий рынок. Пока осмотрись и помоги нам подготовить деревню.", 15))
-	_modal_content.add_child(_make_label("Подсказка: материалы можно собирать в лесу клавишей F рядом с брёвнами и камнями.", 12, Color(0.65, 0.86, 0.93)))
+	match player.market_supply_quest:
+		0:
+			_modal_content.add_child(_make_label("ПОРУЧЕНИЕ: первые поставки\nНужно принести 8 древесины и 5 камня. Я обменяю их на 2 магических ядра и 90 опыта. Это поможет подготовить рынок.", 13, Color(0.82, 0.91, 0.78)))
+			_modal_content.add_child(_make_button("ПРИНЯТЬ ПОРУЧЕНИЕ", _accept_market_supply_quest))
+		1:
+			var ready_to_deliver := player.wood_count >= 8 and player.stone_count >= 5
+			_modal_content.add_child(_make_label("ПОРУЧЕНИЕ В РАБОТЕ\nДревесина: %d/8\nКамень: %d/5" % [mini(player.wood_count, 8), mini(player.stone_count, 5)], 13, Color(0.77, 0.90, 0.98)))
+			_modal_content.add_child(_make_button("СДАТЬ МАТЕРИАЛЫ", _complete_market_supply_quest, not ready_to_deliver))
+		2:
+			_modal_content.add_child(_make_label("Спасибо за поставки! Теперь на площади достаточно припасов, чтобы открыть небольшой рынок. Жители уже готовят торговые места.", 14, Color(0.82, 0.91, 0.78)))
+	_modal_content.add_child(_make_label("Подсказка: древесину, камень и магические ядра собирай клавишей E.", 12, Color(0.65, 0.86, 0.93)))
 	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
+
+func _accept_market_supply_quest() -> void:
+	player.market_supply_quest = 1
+	SaveManager.save_game(player.export_save_data())
+	_show_notice("Получено поручение Миры: принеси 8 древесины и 5 камня.")
+	_talk_to_merchant()
+
+func _complete_market_supply_quest() -> void:
+	if player.market_supply_quest != 1 or player.wood_count < 8 or player.stone_count < 5:
+		_show_notice("Пока не хватает материалов для поставки.")
+		_talk_to_merchant()
+		return
+	player.wood_count -= 8
+	player.stone_count -= 5
+	player.market_supply_quest = 2
+	player.collect_material("arcane_core", 2)
+	player.gain_xp(90)
+	SaveManager.save_game(player.export_save_data())
+	_show_notice("Поставка завершена: получено 2 магических ядра и 90 опыта.")
+	_talk_to_merchant()
 
 func _talk_to_blacksmith() -> void:
 	_show_modal("КУЗНЕЦ · БРОНН")
-	_modal_content.add_child(_make_label("Я смогу ковать снаряжение, когда поселение обзаведётся мастерской. Принеси древесину и камень, а ещё поищи древние ядра в руинах. Без них хорошее оружие не создать.", 15))
+	_modal_content.add_child(_make_label("Я смогу ковать снаряжение, когда поселение обзаведётся мастерской. Принеси древесину и камень, а ещё поищи древние ядра в руинах. Без них хорошее оружие не создать. Днём я работаю у горна, а после заката возвращаюсь домой.", 15))
 	_modal_content.add_child(_make_label("Первый страж руин охраняет древнее ядро. Подготовься перед тем, как идти на восток.", 12, Color(0.87, 0.77, 0.62)))
 	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
 
@@ -716,6 +853,7 @@ func _refresh_village_visuals() -> void:
 		_add_building_visual("tower", base + Vector2(385, -35))
 	if player.has_camp and player.house_count >= 3 and player.has_workshop and player.has_watchtower:
 		_add_building_visual("town_hall", base + Vector2(480, 55))
+	_sync_residents_to_housing()
 
 func _add_building_visual(kind: String, position_value: Vector2) -> void:
 	var building := Node2D.new()
