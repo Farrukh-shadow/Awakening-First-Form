@@ -64,6 +64,7 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 	add_child(root)
 
 	# Compact player card: portrait, level, HP, XP and stamina.
@@ -305,6 +306,7 @@ func _build_skill_hotbar(root: Control) -> void:
 		var panel := Button.new()
 		panel.name = "ActiveSkillButton%d" % (i + 1)
 		panel.process_mode = Node.PROCESS_MODE_ALWAYS
+		panel.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 		panel.text = ""
 		panel.custom_minimum_size = Vector2(66, 66)
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -409,6 +411,7 @@ func update_shield_state(active: bool) -> void:
 func _make_corner_button(icon_texture: Texture2D, top_left: Vector2, bottom_right: Vector2, hint: String, round_button: bool = false) -> Button:
 	var button := Button.new()
 	button.text = ""
+	button.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_ENABLED
 	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	button.offset_left = top_left.x
 	button.offset_top = top_left.y
