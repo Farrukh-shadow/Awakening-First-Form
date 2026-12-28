@@ -49,8 +49,8 @@ func _draw() -> void:
 		Vector2(0.28, 0.48), Vector2(0.43, 0.65), Vector2(0.67, 0.42),
 		Vector2(0.77, 0.65), Vector2(0.54, 0.33)
 	]
-	for clearing in clearings:
-		var point := map_rect.position + clearing * map_rect.size
+	for clearing: Vector2 in clearings:
+		var point: Vector2 = map_rect.position + clearing * map_rect.size
 		draw_circle(point, 5.0, Color(0.20, 0.36, 0.20, 0.9))
 
 	var trail_world := PackedVector2Array([
@@ -81,8 +81,8 @@ func _draw() -> void:
 		Vector2(1830, 1400), Vector2(2110, 1330), Vector2(2800, 1450),
 		Vector2(250, 700), Vector2(2790, 850)
 	]
-	for tree_world in tree_positions:
-		var tree_point := _world_to_map(tree_world, map_rect)
+	for tree_world: Vector2 in tree_positions:
+		var tree_point: Vector2 = _world_to_map(tree_world, map_rect)
 		draw_circle(tree_point + Vector2(0, 1), 3.3, Color(0.035, 0.10, 0.065, 0.95))
 		draw_circle(tree_point, 2.6, Color(0.31, 0.57, 0.29, 1.0))
 		draw_rect(Rect2(tree_point + Vector2(-0.7, 1.0), Vector2(1.4, 2.0)), Color(0.35, 0.23, 0.13, 1.0))
