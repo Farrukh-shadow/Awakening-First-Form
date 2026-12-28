@@ -266,6 +266,7 @@ func _create_hud() -> void:
 	_canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_canvas)
 	_root = Control.new()
+	_root.name = "CampaignOverlayRoot"
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# This CanvasLayer sits above the main HUD. It must not swallow clicks
 	# while its dialog overlay is hidden, otherwise lower-layer buttons never fire.
