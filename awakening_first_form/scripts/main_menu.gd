@@ -2,6 +2,7 @@ extends Control
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const PROLOGUE_SCENE := "res://scenes/prologue.tscn"
+const CRYSTAL_CAVERN_SCENE := "res://scenes/crystal_cavern.tscn"
 const SLIME_TEXTURE: Texture2D = preload("res://assets/characters/slime_player.png")
 const GROUND_TEXTURE: Texture2D = preload("res://assets/environment/forest_ground_large.png")
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900)]
@@ -335,7 +336,10 @@ func _on_load_game_pressed() -> void:
 		_show_missing_save()
 		return
 	SaveManager.load_requested = true
-	var change_error: Error = get_tree().change_scene_to_file(GAME_SCENE)
+	var target_scene := GAME_SCENE
+	if str(save_data.get("world_location", "forest")) == "crystal_cavern":
+		target_scene = CRYSTAL_CAVERN_SCENE
+	var change_error: Error = get_tree().change_scene_to_file(target_scene)
 	if change_error != OK:
 		SaveManager.load_requested = false
 		push_error("Не удалось загрузить игру: %s" % error_string(change_error))
