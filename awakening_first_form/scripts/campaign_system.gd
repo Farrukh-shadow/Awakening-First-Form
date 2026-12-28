@@ -169,8 +169,8 @@ func _create_elder() -> void:
 	_interactables.append(elder)
 	_resident_npcs.append(elder)
 
-	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "ТОРГОВЕЦ", "merchant")
-	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "КУЗНЕЦ", "blacksmith")
+	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "МИРА · ТОРГОВЕЦ", "merchant")
+	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "БРОНН · КУЗНЕЦ", "blacksmith")
 
 func _create_villager_npc(node_name: String, world_position: Vector2, texture: Texture2D, display_name: String, interaction_type: String) -> Node2D:
 	var npc := Node2D.new()
