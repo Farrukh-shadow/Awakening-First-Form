@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Awakening: First Form"
-config/description="A pixel-art action RPG with a sealed dragon story, settlement building, skill ranks, evolution and a guardian boss."
-config/version="0.7.0"
+config/description="A pixel-art action RPG with an animated forest world, sealed dragon story, minimap, settlement building and evolving monsters."
+config/version="0.8.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
