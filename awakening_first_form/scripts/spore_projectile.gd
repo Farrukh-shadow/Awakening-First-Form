@@ -19,6 +19,8 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player) and global_position.distance_to(player.global_position + Vector2(0, -10)) < 22.0:
 		if player.has_method("take_damage"):
 			player.take_damage(damage)
+		if player.has_method("apply_slow"):
+			player.apply_slow(0.8)
 		queue_free()
 	elif _life >= 3.0:
 		queue_free()
