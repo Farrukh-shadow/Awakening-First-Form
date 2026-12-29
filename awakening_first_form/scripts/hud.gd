@@ -277,12 +277,16 @@ func _update_region_banner() -> void:
 	var hour: int = int(floor(_player.world_time_seconds / 10.0)) % 24
 	var minute: int = int(floor(fmod(_player.world_time_seconds, 10.0) * 6.0))
 	var clock_text := "%02d:%02d" % [hour, minute]
-	if _player.world_location == "crystal_cavern":
-		region_banner_label.text = "КРИСТАЛЬНЫЙ ГРОТ · " + clock_text
-		region_banner_label.add_theme_color_override("font_color", Color(0.73, 0.91, 1.0))
-	else:
-		region_banner_label.text = "ЗЕЛЁНЫЙ ПРЕДЕЛ · " + clock_text
-		region_banner_label.add_theme_color_override("font_color", Color(0.86, 0.96, 0.76))
+	match _player.world_location:
+		"crystal_cavern":
+			region_banner_label.text = "КРИСТАЛЬНЫЙ ГРОТ · " + clock_text
+			region_banner_label.add_theme_color_override("font_color", Color(0.73, 0.91, 1.0))
+		"amber_grove":
+			region_banner_label.text = "ЯНТАРНАЯ РОЩА · " + clock_text
+			region_banner_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.40))
+		_:
+			region_banner_label.text = "ЗЕЛЁНЫЙ ПРЕДЕЛ · " + clock_text
+			region_banner_label.add_theme_color_override("font_color", Color(0.86, 0.96, 0.76))
 
 func _make_count_badge(root: Control, top_right_offset: Vector2, initial_text: String, badge_color: Color) -> Label:
 	var badge := _new_label(initial_text, 9, Color(0.08, 0.10, 0.08))
