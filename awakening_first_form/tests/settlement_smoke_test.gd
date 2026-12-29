@@ -17,7 +17,14 @@ func _run_settlement_test() -> void:
 		"stone_count": 8,
 		"world_location": "forest",
 		"world_time_seconds": 80.0,
-		"market_supply_quest": 0
+		"market_supply_quest": 0,
+		"monster_roster": {
+			"VillageResident_1": {
+				"name": "Лина",
+				"form": "hobgoblin",
+				"profession": "собиратель"
+			}
+		}
 	}
 	if not SaveManager.save_game(test_save):
 		push_error("Settlement test could not write a temporary save.")
@@ -53,7 +60,18 @@ func _run_settlement_test() -> void:
 		get_tree().quit(1)
 		return
 	if str(resident.get_meta("resident_name", "")) != "Лина":
-		push_error("The first house resident does not have the expected saved name.")
+		push_error("The first house resident did not restore its saved goblin name.")
+		await _cleanup(world)
+		get_tree().quit(1)
+		return
+	if str(resident.get_meta("profession", "")) != "собиратель" or not bool(resident.get_meta("hobgoblin_awakened", false)):
+		push_error("The named first resident did not restore the Hobgoblin form and profession.")
+		await _cleanup(world)
+		get_tree().quit(1)
+		return
+	var resident_sprite := resident.get_node_or_null("Sprite2D") as Sprite2D
+	if resident_sprite == null or not resident_sprite.texture.resource_path.ends_with("hobgoblin_sheet.svg"):
+		push_error("The named resident did not use the Hobgoblin sprite sheet.")
 		await _cleanup(world)
 		get_tree().quit(1)
 		return
