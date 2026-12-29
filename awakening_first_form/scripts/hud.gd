@@ -706,7 +706,9 @@ func _show_progression(tab: String) -> void:
 		gel_info.add_child(_new_label("Остаток магической субстанции лесных слизей.\nПозже пригодится для крафта и эволюции.", 12, Color(0.72, 0.84, 0.75)))
 		gel_row.add_child(gel_info)
 		progression_content.add_child(gel_row)
-		progression_content.add_child(_new_label("Предметов пока немного. Побеждай лесных слизей,\nчтобы собирать опыт и материал.", 13, Color(0.75, 0.87, 0.77)))
+		progression_content.add_child(_new_label("Мана: %.0f / %.0f" % [_player.mana, _player.max_mana], 15, Color(0.68, 0.78, 1.0)))
+		progression_content.add_child(_new_label("Древесина: %d    Камень: %d    Магические ядра: %d" % [_player.wood_count, _player.stone_count, _player.arcane_cores], 13, Color(0.75, 0.87, 0.77)))
+		progression_content.add_child(_new_label("Открытые стихии: %s" % ", ".join(_element_name(str(element)) for element in _player.known_elements), 13, Color(0.75, 0.87, 0.77)))
 	else:
 		var active_heading := _new_label("АКТИВНЫЕ НАВЫКИ", 14, Color(0.72, 0.94, 0.82))
 		progression_content.add_child(active_heading)
@@ -722,9 +724,28 @@ func _show_progression(tab: String) -> void:
 		_add_skill_row("strong_slime", "СИЛЬНЫЙ УДАР", "+8 к урону обычной атаки.")
 		_add_skill_row("elastic_body", "УПРУГОЕ ТЕЛО", "+25 к максимальному здоровью.")
 		_add_skill_row("quick_bounce", "БЫСТРЫЙ ОТСКОК", "+22 к скорости передвижения.")
+		var element_heading := _new_label("СТИХИЙНЫЕ НАСТРОЙКИ", 14, Color(0.70, 0.85, 1.0))
+		progression_content.add_child(element_heading)
+		progression_content.add_child(_new_label("Текущая стихия: %s · нажми C, чтобы переключить открытые стихии." % _element_name(_player.current_element), 12, Color(0.77, 0.88, 0.96)))
+		_add_skill_row("fire_affinity", "СТИХИЯ ОГНЯ", "Открывает огненный снаряд. Стоимость: 1 очко навыка.")
+		_add_skill_row("earth_affinity", "СТИХИЯ ЗЕМЛИ", "Открывает земную стихию. Стоимость: 1 очко навыка.")
+		_add_skill_row("wind_affinity", "СТИХИЯ ВЕТРА", "Открывает стихию ветра. Стоимость: 1 очко навыка.")
+		_add_skill_row("light_affinity", "СТИХИЯ СВЕТА", "Открывает стихию света. Стоимость: 1 очко навыка.")
+		_add_skill_row("dark_affinity", "СТИХИЯ ТЬМЫ", "Открывает стихию тьмы. Стоимость: 1 очко навыка.")
 
 	var close_button := _make_menu_button("ЗАКРЫТЬ  (Esc)", _close_progression, true)
 	progression_content.add_child(close_button)
+
+func _element_name(element: String) -> String:
+	var names := {
+		"water": "Вода",
+		"fire": "Огонь",
+		"earth": "Земля",
+		"wind": "Ветер",
+		"light": "Свет",
+		"dark": "Тьма"
+	}
+	return str(names.get(element, "Вода"))
 
 func _add_active_skill_card(parent: HBoxContainer, icon_texture: Texture2D, hotkey: String, title_text: String, description: String) -> void:
 	var card := PanelContainer.new()
