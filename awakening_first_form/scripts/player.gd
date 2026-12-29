@@ -47,6 +47,7 @@ var gel_count: int = 0
 var wood_count: int = 0
 var stone_count: int = 0
 var arcane_cores: int = 0
+var ember_cores: int = 0
 var skill_points: int = 0
 var unlocked_skills: Array[String] = []
 var evolution_stage: int = 0
@@ -457,6 +458,8 @@ func collect_material(kind: String, amount: int) -> void:
 			stone_count += amount
 		"arcane_core":
 			arcane_cores += amount
+		"ember_core":
+			ember_cores += amount
 	_emit_progression()
 
 func unlock_unique_skill(skill_id: String) -> void:
@@ -598,6 +601,7 @@ func export_save_data() -> Dictionary:
 		"wood_count": wood_count,
 		"stone_count": stone_count,
 		"arcane_cores": arcane_cores,
+		"ember_cores": ember_cores,
 		"evolution_stage": evolution_stage,
 		"story_stage": story_stage,
 		"intro_seen": intro_seen,
@@ -661,6 +665,7 @@ func import_save_data(data: Dictionary) -> void:
 	wood_count = maxi(0, int(data.get("wood_count", 0)))
 	stone_count = maxi(0, int(data.get("stone_count", 0)))
 	arcane_cores = maxi(0, int(data.get("arcane_cores", 0)))
+	ember_cores = maxi(0, int(data.get("ember_cores", 0)))
 	evolution_stage = clampi(int(data.get("evolution_stage", 0)), 0, 2)
 	story_stage = maxi(0, int(data.get("story_stage", 0)))
 	intro_seen = bool(data.get("intro_seen", false))
