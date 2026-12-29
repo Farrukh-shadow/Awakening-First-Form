@@ -5,7 +5,7 @@ const SAVE_BACKUP_PATH := "user://awakening_save.json.bak"
 const SAVE_TEMP_PATH := "user://awakening_save.json.tmp"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
-const CURRENT_SAVE_VERSION := 7
+const CURRENT_SAVE_VERSION := 8
 
 var load_requested: bool = false
 var last_load_used_backup: bool = false
@@ -122,6 +122,20 @@ func _migrate_save(source: Dictionary) -> Dictionary:
 		data["world_time_seconds"] = 80.0
 	if not data.has("market_supply_quest"):
 		data["market_supply_quest"] = 0
+	if not data.has("mana"):
+		data["mana"] = 100.0
+	if not data.has("max_mana"):
+		data["max_mana"] = 100.0
+	if not data.has("known_elements"):
+		data["known_elements"] = ["water"]
+	if not data.has("current_element"):
+		data["current_element"] = "water"
+	if not data.has("monster_roster"):
+		data["monster_roster"] = {}
+	if not data.has("construction_progress"):
+		data["construction_progress"] = 0
+	if int(data.get("save_version", 1)) < 8:
+		data["predator_unlocked"] = true
 	return data
 
 func delete_save() -> void:
