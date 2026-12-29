@@ -5,7 +5,7 @@ const SAVE_BACKUP_PATH := "user://awakening_save.json.bak"
 const SAVE_TEMP_PATH := "user://awakening_save.json.tmp"
 const SETTINGS_PATH := "user://settings.cfg"
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
-const CURRENT_SAVE_VERSION := 8
+const CURRENT_SAVE_VERSION := 9
 
 var load_requested: bool = false
 var last_load_used_backup: bool = false
