@@ -66,13 +66,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
+	var input_viewport := get_viewport()
+	if is_instance_valid(input_viewport):
+		input_viewport.set_input_as_handled()
 	match key:
 		KEY_F:
 			_try_exit_cavern()
-			get_viewport().set_input_as_handled()
 		KEY_E:
 			_gather_nearest()
-			get_viewport().set_input_as_handled()
 
 func _create_ground() -> void:
 	var ground := Sprite2D.new()
