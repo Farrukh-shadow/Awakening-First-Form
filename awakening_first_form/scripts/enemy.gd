@@ -341,7 +341,14 @@ func take_elemental_damage(amount: int, incoming_element: String) -> void:
 	var multiplier := 1.0
 	if incoming_element == element_type:
 		multiplier = 0.62
-	elif (incoming_element == "water" and element_type == "fire") 		or (incoming_element == "fire" and element_type == "wind") 		or (incoming_element == "wind" and element_type == "earth") 		or (incoming_element == "earth" and element_type == "water") 		or (incoming_element == "light" and element_type == "dark") 		or (incoming_element == "dark" and element_type == "light"):
+	elif (
+		(incoming_element == "water" and element_type == "fire")
+		or (incoming_element == "fire" and element_type == "wind")
+		or (incoming_element == "wind" and element_type == "earth")
+		or (incoming_element == "earth" and element_type == "water")
+		or (incoming_element == "light" and element_type == "dark")
+		or (incoming_element == "dark" and element_type == "light")
+	):
 		multiplier = 1.45
 	take_damage(maxi(1, roundi(float(amount) * multiplier)))
 
