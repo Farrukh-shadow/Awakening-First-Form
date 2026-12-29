@@ -677,12 +677,16 @@ func _interact_nearest() -> void:
 			_talk_to_dragon()
 		"elder":
 			_talk_to_elder()
+			_append_goblin_naming_controls(best)
 		"merchant":
 			_talk_to_merchant()
+			_append_goblin_naming_controls(best)
 		"blacksmith":
 			_talk_to_blacksmith()
+			_append_goblin_naming_controls(best)
 		"resident":
 			_talk_to_resident(best)
+			_append_goblin_naming_controls(best)
 		"cave_portal":
 			_enter_crystal_cavern()
 
@@ -693,13 +697,13 @@ func _talk_to_resident(resident: Node2D) -> void:
 	_show_modal("%s · %s" % [resident_name.to_upper(), profession.to_upper()])
 	match role:
 		"gatherer":
-			_modal_content.add_child(_make_label("Я собираю ветки и полезные травы на окраине. В рабочие часы меня можно найти у лесной тропы, вечером я возвращаюсь домой.", 15))
+			_modal_content.add_child(_make_label("Я собираю древесину и травы для племени. Когда получу имя, смогу освоить более сложную работу и помогать с запасами.", 15))
 		"builder":
-			_modal_content.add_child(_make_label("Я помогаю чинить дома и мастерскую. Когда поселение вырастет, нам понадобятся новые материалы и крепкие стены.", 15))
+			_modal_content.add_child(_make_label("Я мечтаю стать мастером-строителем. Если вождь дарует мне имя, я смогу пробудиться как хобгоблин и самостоятельно возводить постройки по чертежам.", 15))
 		"courier":
-			_modal_content.add_child(_make_label("Я разношу вести между домами и площадью. Если ищешь кого-то из жителей, попробуй прийти сюда утром или днём.", 15))
+			_modal_content.add_child(_make_label("Я разношу вести между стоянками гоблинов. Когда деревня станет больше, я смогу помогать с торговлей и снабжением.", 15))
 		_:
-			_modal_content.add_child(_make_label("Я живу в этом поселении. Здесь уже становится безопаснее, но впереди ещё много работы.", 15))
+			_modal_content.add_child(_make_label("Я принадлежу к племени гоблинов. Если вождь дарует мне имя, я смогу пробудить скрытую силу и стать хобгоблином.", 15))
 	_modal_content.add_child(_make_button("ПОПРОЩАТЬСЯ", _close_modal))
 
 func _enter_crystal_cavern() -> void:
@@ -829,14 +833,14 @@ func _advance_dialogue() -> void:
 	SaveManager.save_game(player.export_save_data())
 
 func _talk_to_elder() -> void:
-	_show_modal("ЭЙРЕН · СТАРЕЙШИНА ЛЕСНОЙ ОПУШКИ")
-	_modal_content.add_child(_make_label("Если мы хотим выжить, нам нужно место, где можно укрыться. Собирай брёвна и камень в лесу. Нажми B, чтобы открыть строительство. Каждый новый дом привлечёт жителей, а мастерская позволит поселению расти.", 15))
-	_modal_content.add_child(_make_label("Я слежу за площадью и помогаю жителям. Утром меня обычно можно найти у домов, а днём — возле центральной площади.", 12, Color(0.82, 0.91, 0.78)))
+	_show_modal("СТАРЕЙШИНА ГОБЛИНОВ")
+	_modal_content.add_child(_make_label("Наш клан слишком долго скрывался в лесу. Здесь мы построим первую стоянку, а затем настоящую деревню монстров. Собирай брёвна и камень, открывай чертежи и помогай племени расти.", 15))
+	_modal_content.add_child(_make_label("Гоблины, получившие имя, пробуждаются как хобгоблины и могут брать на себя более сложную работу.", 12, Color(0.82, 0.91, 0.78)))
 	_modal_content.add_child(_make_button("ПОНЯТНО", _close_modal, false))
 
 func _talk_to_merchant() -> void:
-	_show_modal("МИРА · ТОРГОВЕЦ")
-	_modal_content.add_child(_make_label("Добро пожаловать! Я собираю припасы для будущего поселения. Когда здесь появятся мастерская и безопасная дорога, мы откроем настоящий рынок. Пока осмотрись и помоги нам подготовить деревню.", 15))
+	_show_modal("ТОРГОВЕЦ ПЛЕМЕНИ")
+	_modal_content.add_child(_make_label("Я храню запасы племени и веду обмен с соседними стоянками. Когда гоблины обретут имена и деревня окрепнет, мы откроем настоящий рынок монстров.", 15))
 	match player.market_supply_quest:
 		0:
 			_modal_content.add_child(_make_label("ПОРУЧЕНИЕ: первые поставки\nНужно принести 8 древесины и 5 камня. Я обменяю их на 2 магических ядра и 90 опыта. Это поможет подготовить рынок.", 13, Color(0.82, 0.91, 0.78)))
@@ -847,7 +851,7 @@ func _talk_to_merchant() -> void:
 			_modal_content.add_child(_make_button("СДАТЬ МАТЕРИАЛЫ", _complete_market_supply_quest, not ready_to_deliver))
 		2:
 			_modal_content.add_child(_make_label("Спасибо за поставки! Теперь на площади достаточно припасов, чтобы открыть небольшой рынок. Жители уже готовят торговые места.", 14, Color(0.82, 0.91, 0.78)))
-	_modal_content.add_child(_make_label("Подсказка: древесину, камень и магические ядра собирай клавишей E.", 12, Color(0.65, 0.86, 0.93)))
+	_modal_content.add_child(_make_label("Подсказка: деревья рубятся клавишей E, камни и магические ядра собираются рядом с залежами.", 12, Color(0.65, 0.86, 0.93)))
 	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
 
 func _accept_market_supply_quest() -> void:
@@ -871,9 +875,9 @@ func _complete_market_supply_quest() -> void:
 	_talk_to_merchant()
 
 func _talk_to_blacksmith() -> void:
-	_show_modal("КУЗНЕЦ · БРОНН")
-	_modal_content.add_child(_make_label("Я смогу ковать снаряжение, когда поселение обзаведётся мастерской. Принеси древесину и камень, а ещё поищи древние ядра в руинах. Без них хорошее оружие не создать. Днём я работаю у горна, а после заката возвращаюсь домой.", 15))
-	_modal_content.add_child(_make_label("Первый страж руин охраняет древнее ядро. Подготовься перед тем, как идти на восток.", 12, Color(0.87, 0.77, 0.62)))
+	_show_modal("КУЗНЕЦ ГОБЛИНОВ")
+	_modal_content.add_child(_make_label("Я кую инструменты и оружие для нашего племени. Принеси крепкую древесину, камень и магические ядра. Хобгоблины смогут работать с более сложными чертежами и строить быстрее.", 15))
+	_modal_content.add_child(_make_label("Кристальные ядра лежат в пещере. Огонь и вода помогают обрабатывать разные материалы.", 12, Color(0.87, 0.77, 0.62)))
 	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
 
 func _open_settlement() -> void:
