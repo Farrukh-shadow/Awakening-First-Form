@@ -88,6 +88,11 @@ func close_modal_from_hud() -> void:
 	if is_modal_open():
 		_close_modal()
 
+func _mark_event_handled() -> void:
+	var input_viewport := get_viewport()
+	if is_instance_valid(input_viewport):
+		input_viewport.set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
@@ -95,29 +100,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode
 	if is_modal_open():
 		if key == KEY_ESCAPE:
+			_mark_event_handled()
 			_close_modal()
-			get_viewport().set_input_as_handled()
 		return
 	match key:
 		KEY_F:
+			# Mark the event before interaction: entering a portal can replace
+			# this scene, after which get_viewport() on the old node is null.
+			_mark_event_handled()
 			_interact_nearest()
-			get_viewport().set_input_as_handled()
 		KEY_E:
+			_mark_event_handled()
 			_gather_nearest()
-			get_viewport().set_input_as_handled()
 		KEY_N:
 			if player != null and player.dragon_absorbed:
+				_mark_event_handled()
 				_talk_to_inner_dragon()
-				get_viewport().set_input_as_handled()
 		KEY_B:
+			_mark_event_handled()
 			_open_settlement()
-			get_viewport().set_input_as_handled()
 		KEY_V:
+			_mark_event_handled()
 			_open_evolution()
-			get_viewport().set_input_as_handled()
 		KEY_J:
+			_mark_event_handled()
 			_open_skill_codex()
-			get_viewport().set_input_as_handled()
 
 func _create_dragon() -> void:
 	_dragon = Node2D.new()
