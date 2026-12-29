@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="80" viewBox="0 0 256 80" shape-rendering="crispEdges">
+<g transform="translate(0 0)">
+<ellipse cx="32" cy="75" rx="20" ry="4" fill="#061a13" opacity=".6"/>
+<path d="M20 70L19 43 25 34 39 34 46 45 47 70Z" fill="#315543" stroke="#142d24" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 43 70 21 70Z" fill="#486e56"/>
+<path d="M28 42L32 50 36 42 39 68 25 68Z" fill="#b9a875"/>
+<path d="M23 44L9 58 13 64 27 52M42 44L54 59 49 64 38 51" fill="#477057" stroke="#173126" stroke-width="2"/>
+<path d="M22 18L25 10 40 10 43 29 36 39 28 37 22 28Z" fill="#76a85d" stroke="#294a32" stroke-width="3"/>
+<path d="M22 21L5 12 23 32ZM42 21L59 11 43 32Z" fill="#679b53" stroke="#294a32" stroke-width="3"/>
+<path d="M24 13L27 5 38 4 44 14 38 18 27 18Z" fill="#d2c49a"/>
+<path d="M27 27L30 28M37 27L40 28" stroke="#f6d66b" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#294533" stroke-width="2" fill="none"/>
+<path d="M25 35L29 41 38 41 42 35" fill="#d7d0bc"/>
+<path d="M11 43L3 58 7 63 18 49Z" fill="#315543"/>
+<path d="M50 43L57 58 53 63 46 49Z" fill="#315543"/>
+<path d="M53 28L57 3" stroke="#7e5a34" stroke-width="4"/><path d="M50 9L57 1 63 9" stroke="#d7c17b" stroke-width="3" fill="none"/>
+</g>
+<g transform="translate(64 0)">
+<ellipse cx="32" cy="75" rx="20" ry="4" fill="#061a13" opacity=".6"/>
+<path d="M20 70L19 43 25 34 39 34 46 45 47 70Z" fill="#315543" stroke="#142d24" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 43 70 21 70Z" fill="#486e56"/>
+<path d="M28 42L32 50 36 42 39 68 25 68Z" fill="#b9a875"/>
+<path d="M23 44L9 58 13 64 27 52M42 44L58 53 55 60 39 52" fill="#477057" stroke="#173126" stroke-width="2"/>
+<path d="M22 18L25 10 40 10 43 29 36 39 28 37 22 28Z" fill="#76a85d" stroke="#294a32" stroke-width="3"/>
+<path d="M22 21L5 12 23 32ZM42 21L59 11 43 32Z" fill="#679b53" stroke="#294a32" stroke-width="3"/>
+<path d="M24 13L27 5 38 4 44 14 38 18 27 18Z" fill="#d2c49a"/>
+<path d="M27 27L30 28M37 27L40 28" stroke="#f6d66b" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#294533" stroke-width="2" fill="none"/>
+<path d="M25 35L29 41 38 41 42 35" fill="#d7d0bc"/>
+<path d="M11 43L3 58 7 63 18 49Z" fill="#315543"/>
+<path d="M54 26L58 3" stroke="#7e5a34" stroke-width="4"/><path d="M51 9L58 1 64 9" stroke="#d7c17b" stroke-width="3" fill="none"/>
+</g>
+<g transform="translate(128 0)">
+<ellipse cx="32" cy="75" rx="20" ry="4" fill="#061a13" opacity=".6"/>
+<path d="M20 70L19 43 25 34 39 34 46 45 47 70Z" fill="#315543" stroke="#142d24" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 43 70 21 70Z" fill="#486e56"/>
+<path d="M28 42L32 50 36 42 39 68 25 68Z" fill="#b9a875"/>
+<path d="M23 44L5 53 8 61 27 52M42 44L54 59 49 64 38 51" fill="#477057" stroke="#173126" stroke-width="2"/>
+<path d="M22 18L25 10 40 10 43 29 36 39 28 37 22 28Z" fill="#76a85d" stroke="#294a32" stroke-width="3"/>
+<path d="M22 21L5 12 23 32ZM42 21L59 11 43 32Z" fill="#679b53" stroke="#294a32" stroke-width="3"/>
+<path d="M24 13L27 5 38 4 44 14 38 18 27 18Z" fill="#d2c49a"/>
+<path d="M27 27L30 28M37 27L40 28" stroke="#f6d66b" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#294533" stroke-width="2" fill="none"/>
+<path d="M25 35L29 41 38 41 42 35" fill="#d7d0bc"/>
+<path d="M11 43L3 58 7 63 18 49Z" fill="#315543"/>
+<path d="M53 28L57 3" stroke="#7e5a34" stroke-width="4"/><path d="M50 9L57 1 63 9" stroke="#d7c17b" stroke-width="3" fill="none"/>
+</g>
+<g transform="translate(192 0)">
+<ellipse cx="32" cy="75" rx="20" ry="4" fill="#061a13" opacity=".6"/>
+<path d="M20 70L19 43 25 34 39 34 46 45 47 70Z" fill="#315543" stroke="#142d24" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 43 70 21 70Z" fill="#486e56"/>
+<path d="M28 42L32 50 36 42 39 68 25 68Z" fill="#b9a875"/>
+<path d="M23 44L9 58 13 64 27 52M42 44L54 59 49 64 38 51" fill="#477057" stroke="#173126" stroke-width="2"/>
+<path d="M22 18L25 10 40 10 43 29 36 39 28 37 22 28Z" fill="#76a85d" stroke="#294a32" stroke-width="3"/>
+<path d="M22 21L5 12 23 32ZM42 21L59 11 43 32Z" fill="#679b53" stroke="#294a32" stroke-width="3"/>
+<path d="M24 13L27 5 38 4 44 14 38 18 27 18Z" fill="#d2c49a"/>
+<path d="M27 27L30 28M37 27L40 28" stroke="#f6d66b" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#294533" stroke-width="2" fill="none"/>
+<path d="M25 35L29 41 38 41 42 35" fill="#d7d0bc"/>
+<path d="M11 43L3 58 7 63 18 49Z" fill="#315543"/>
+<path d="M50 28L54 3" stroke="#7e5a34" stroke-width="4"/><path d="M47 9L54 1 60 9" stroke="#d7c17b" stroke-width="3" fill="none"/>
+</g></svg>
