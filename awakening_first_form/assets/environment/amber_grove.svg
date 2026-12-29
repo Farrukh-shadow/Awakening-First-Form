@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3072" height="1800" viewBox="0 0 3072 1800">
+<defs>
+<pattern id="soil" width="32" height="32" patternUnits="userSpaceOnUse">
+<rect width="32" height="32" fill="#745039"/>
+<rect x="3" y="6" width="8" height="3" fill="#9a6842"/><rect x="17" y="19" width="10" height="3" fill="#593b2d"/>
+<rect x="23" y="4" width="5" height="3" fill="#b37a48"/><rect x="5" y="25" width="6" height="3" fill="#be8750"/>
+</pattern>
+<pattern id="ambergrass" width="48" height="48" patternUnits="userSpaceOnUse">
+<rect width="48" height="48" fill="#84613a"/>
+<rect x="6" y="7" width="5" height="3" fill="#bd914b"/><rect x="31" y="14" width="6" height="4" fill="#d1a75b"/>
+<rect x="18" y="31" width="7" height="3" fill="#60472e"/><rect x="38" y="38" width="5" height="4" fill="#a57a42"/>
+<path d="M14 18h3v7h-3zM12 21h7v3h-7z" fill="#a77c3f"/>
+<path d="M27 3h3v7h-3zM24 6h9v3h-9z" fill="#d2a34f"/>
+</pattern>
+<clipPath id="field"><polygon points="1536,72 3200,904 1536,1736 -128,904"/></clipPath>
+<radialGradient id="sunset"><stop offset="0" stop-color="#ffb34e" stop-opacity=".5"/><stop offset=".65" stop-color="#d86c2f" stop-opacity=".14"/><stop offset="1" stop-color="#47251b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="3072" height="1800" fill="#34251f"/>
+<g clip-path="url(#field)">
+<rect width="3072" height="1800" fill="url(#ambergrass)"/>
+<rect width="3072" height="1800" fill="url(#sunset)"/>
+<path d="M190 1250C420 1160 640 1110 820 1030S1220 900 1536 900 2040 760 2280 650 2660 470 2930 340" fill="none" stroke="#4c3328" stroke-width="140"/>
+<path d="M190 1250C420 1160 640 1110 820 1030S1220 900 1536 900 2040 760 2280 650 2660 470 2930 340" fill="none" stroke="url(#soil)" stroke-width="112"/>
+<path d="M190 1250C420 1160 640 1110 820 1030S1220 900 1536 900 2040 760 2280 650 2660 470 2930 340" fill="none" stroke="#e0a35a" stroke-width="3" stroke-dasharray="14 22"/>
+<path d="M640 390C800 540 940 640 1100 700S1440 820 1600 850" fill="none" stroke="#9f632f" stroke-width="48"/>
+<path d="M640 390C800 540 940 640 1100 700S1440 820 1600 850" fill="none" stroke="#d69a4c" stroke-width="34" stroke-dasharray="9 12"/>
+<g fill="#803e23" stroke="#4b271c" stroke-width="8">
+<path d="M250 430L270 250 318 170 370 250 390 445 344 500 290 492Z"/>
+<path d="M740 630L770 420 815 340 865 420 885 640 835 688 775 682Z"/>
+<path d="M1210 390L1240 210 1290 130 1340 220 1360 415 1310 460 1245 450Z"/>
+<path d="M1870 560L1900 370 1945 290 1994 380 2010 570 1960 620 1895 610Z"/>
+<path d="M2450 430L2480 235 2530 160 2580 245 2600 445 2540 495 2480 480Z"/>
+</g>
+<g fill="#b85d2a" stroke="#642c1d" stroke-width="5">
+<path d="M190 380L170 300 205 220 250 175 290 195 320 155 366 203 398 278 370 360 310 410 240 414Z"/>
+<path d="M685 580L670 495 720 405 760 370 810 392 850 350 895 410 910 502 865 580 790 625 720 615Z"/>
+<path d="M1160 360L1150 275 1190 195 1240 155 1290 178 1338 150 1385 215 1395 300 1350 380 1270 410 1190 402Z"/>
+<path d="M1820 510L1810 425 1850 340 1900 300 1945 320 1990 285 2032 345 2040 435 1998 510 1925 550 1850 535Z"/>
+<path d="M2400 380L2390 290 2435 210 2480 175 2530 198 2570 165 2615 225 2630 315 2585 390 2510 430 2435 420Z"/>
+</g>
+<g fill="#e58a38">
+<path d="M220 290L250 215 292 203 326 236 300 292 255 318Z"/>
+<path d="M744 476L780 400 827 386 859 430 833 490 784 512Z"/>
+<path d="M1222 258L1260 180 1302 171 1335 220 1308 280 1260 300Z"/>
+<path d="M1880 402L1910 328 1955 318 1984 367 1954 428 1908 450Z"/>
+<path d="M2460 270L2496 195 2540 187 2572 230 2540 295 2492 312Z"/>
+</g>
+<g fill="#f3c35f">
+<rect x="275" y="246" width="7" height="7"/><rect x="300" y="280" width="6" height="6"/><rect x="798" y="436" width="7" height="7"/>
+<rect x="1260" y="225" width="7" height="7"/><rect x="1930" y="368" width="7" height="7"/><rect x="2505" y="252" width="7" height="7"/>
+</g>
+<g fill="#de9a45" stroke="#743e25" stroke-width="3">
+<path d="M420 930L432 900 444 930 438 955H426Z"/>
+<path d="M970 1180L982 1150 994 1180 988 1206H976Z"/>
+<path d="M1680 590L1692 560 1704 590 1698 616H1686Z"/>
+<path d="M2200 1050L2212 1020 2224 1050 2218 1076H2206Z"/>
+<path d="M2770 750L2782 720 2794 750 2788 776H2776Z"/>
+</g>
+<g fill="#e3b45b">
+<path d="M500 510l8 -12 8 12 -8 12zM1030 730l8 -12 8 12 -8 12zM1750 1190l8 -12 8 12 -8 12zM2300 790l8 -12 8 12 -8 12z"/>
+</g>
+</g>
+<path d="M1536 72L3200 904L1536 1736L-128 904Z" fill="none" stroke="#2b1c19" stroke-width="20"/>
+<path d="M1536 82L3178 904L1536 1726L-108 904Z" fill="none" stroke="#d99045" stroke-width="5" stroke-dasharray="24 17" opacity=".85"/>
+</svg>
