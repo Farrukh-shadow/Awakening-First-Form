@@ -1,6 +1,7 @@
 extends Control
 
 const WORLD_SIZE := Vector2(3072.0, 1800.0)
+const AMBER_WORLD_SIZE := Vector2(4096.0, 2304.0)
 
 var player: Node2D
 var location_mode: String = "forest"
@@ -26,9 +27,10 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _world_to_map(world_position: Vector2, map_rect: Rect2) -> Vector2:
+	var active_world_size: Vector2 = AMBER_WORLD_SIZE if location_mode == "amber_grove" else WORLD_SIZE
 	var normalized := Vector2(
-		clampf(world_position.x / WORLD_SIZE.x, 0.0, 1.0),
-		clampf(world_position.y / WORLD_SIZE.y, 0.0, 1.0)
+		clampf(world_position.x / active_world_size.x, 0.0, 1.0),
+		clampf(world_position.y / active_world_size.y, 0.0, 1.0)
 	)
 	return map_rect.position + normalized * map_rect.size
 
@@ -48,6 +50,61 @@ func _draw() -> void:
 	draw_polyline(PackedVector2Array([
 		field[0], field[1], field[2], field[3], field[0]
 	]), Color(0.43, 0.70, 0.48, 0.95), 1.4, true)
+
+	if location_mode == "amber_grove":
+		draw_colored_polygon(field, Color(0.25, 0.13, 0.075, 1.0))
+		draw_polyline(PackedVector2Array([
+			field[0], field[1], field[2], field[3], field[0]
+		]), Color(0.88, 0.54, 0.22, 0.95), 1.4, true)
+
+		var amber_trail_world := PackedVector2Array([
+			Vector2(2048, 1780), Vector2(2000, 1540), Vector2(1880, 1330),
+			Vector2(2048, 1185), Vector2(2300, 1050), Vector2(2600, 930),
+			Vector2(2950, 760), Vector2(3260, 600), Vector2(3650, 470)
+		])
+		var amber_trail := PackedVector2Array()
+		for path_point: Vector2 in amber_trail_world:
+			amber_trail.append(_world_to_map(path_point, map_rect))
+		draw_polyline(amber_trail, Color(0.85, 0.55, 0.28, 0.96), 3.2, true)
+		draw_polyline(amber_trail, Color(0.49, 0.28, 0.16, 0.9), 1.0, true)
+
+		var ember_tree_positions := [
+			Vector2(320, 420), Vector2(800, 620), Vector2(1410, 420), Vector2(2090, 560),
+			Vector2(2770, 410), Vector2(3430, 650), Vector2(700, 1710), Vector2(1350, 1900),
+			Vector2(2800, 1800), Vector2(3550, 1590), Vector2(3850, 1110)
+		]
+		for tree_world: Vector2 in ember_tree_positions:
+			var tree_point: Vector2 = _world_to_map(tree_world, map_rect)
+			draw_circle(tree_point + Vector2(0, 1), 3.5, Color(0.10, 0.035, 0.018, 0.95))
+			draw_circle(tree_point, 2.8, Color(0.82, 0.32, 0.12, 1.0))
+			draw_circle(tree_point + Vector2(-1, -1), 1.2, Color(1.0, 0.67, 0.27, 1.0))
+
+		var ember_deposits := [
+			Vector2(1050, 870), Vector2(1760, 940), Vector2(2550, 1340),
+			Vector2(3160, 940), Vector2(3560, 1240), Vector2(1880, 1780)
+		]
+		for deposit_world: Vector2 in ember_deposits:
+			var deposit_point: Vector2 = _world_to_map(deposit_world, map_rect)
+			draw_colored_polygon(PackedVector2Array([
+				deposit_point + Vector2(0, -4), deposit_point + Vector2(3, 0),
+				deposit_point + Vector2(0, 4), deposit_point + Vector2(-3, 0)
+			]), Color(1.0, 0.60, 0.18, 0.98))
+
+		var exit_point: Vector2 = _world_to_map(Vector2(2048, 2050), map_rect)
+		draw_circle(exit_point, 4.3, Color(1.0, 0.85, 0.51, 1.0))
+		draw_circle(exit_point, 1.8, Color(0.18, 0.08, 0.025, 1.0))
+
+		var titan_point: Vector2 = _world_to_map(Vector2(3630, 1050), map_rect)
+		draw_circle(titan_point, 5.2, Color(0.95, 0.32, 0.16, 1.0))
+		draw_circle(titan_point, 2.2, Color(0.28, 0.06, 0.025, 1.0))
+		draw_line(titan_point + Vector2(-4, 0), titan_point + Vector2(4, 0), Color(1.0, 0.9, 0.7, 1.0), 1.2)
+		draw_line(titan_point + Vector2(0, -4), titan_point + Vector2(0, 4), Color(1.0, 0.9, 0.7, 1.0), 1.2)
+
+		if player != null and is_instance_valid(player):
+			var amber_player_point: Vector2 = _world_to_map(player.global_position, map_rect)
+			draw_circle(amber_player_point, 5.0, Color(0.16, 0.055, 0.025, 0.92))
+			draw_circle(amber_player_point, 3.1, Color(1.0, 0.76, 0.34, 1.0))
+		return
 
 	if location_mode == "crystal_cavern":
 		draw_colored_polygon(field, Color(0.055, 0.10, 0.19, 1.0))
