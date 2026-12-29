@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="80" viewBox="0 0 256 80" shape-rendering="crispEdges">
+<g transform="translate(0 0)">
+<ellipse cx="32" cy="75" rx="19" ry="4" fill="#081911" opacity=".6"/>
+<path d="M22 70L23 43 28 34 39 34 45 45 45 70Z" fill="#6a4930" stroke="#322a20" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 42 70 22 70Z" fill="#a96b35"/>
+<path d="M25 19L28 10 41 10 44 30 37 39 28 37 23 29Z" fill="#73a75a" stroke="#284b31" stroke-width="3"/>
+<path d="M24 21L5 12 24 31ZM43 21L61 12 44 31Z" fill="#659850" stroke="#284b31" stroke-width="3"/>
+<path d="M25 14L29 6 40 6 45 16 39 19 29 19Z" fill="#9d593c"/>
+<path d="M28 27L31 28M38 27L41 28" stroke="#ffe078" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#25442e" stroke-width="2" fill="none"/>
+<path d="M22 43L11 58 16 64 28 51M43 43L54 55 49 62 39 51" fill="#6b4931" stroke="#322a20" stroke-width="2"/>
+<path d="M48 44L59 42 62 56 50 59Z" fill="#9d6a36" stroke="#473524" stroke-width="3"/>
+<path d="M51 47L58 46 59 52 52 54Z" fill="#f3cd71"/>
+<rect x="22" y="61" width="22" height="5" fill="#513b2a"/>
+</g>
+<g transform="translate(64 0)">
+<ellipse cx="32" cy="75" rx="19" ry="4" fill="#081911" opacity=".6"/>
+<path d="M22 70L23 43 28 34 39 34 45 45 45 70Z" fill="#6a4930" stroke="#322a20" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 42 70 22 70Z" fill="#a96b35"/>
+<path d="M25 19L28 10 41 10 44 30 37 39 28 37 23 29Z" fill="#73a75a" stroke="#284b31" stroke-width="3"/>
+<path d="M24 21L5 12 24 31ZM43 21L61 12 44 31Z" fill="#659850" stroke="#284b31" stroke-width="3"/>
+<path d="M25 14L29 6 40 6 45 16 39 19 29 19Z" fill="#9d593c"/>
+<path d="M28 27L31 28M38 27L41 28" stroke="#ffe078" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#25442e" stroke-width="2" fill="none"/>
+<path d="M22 43L11 58 16 64 28 51M43 43L58 48 57 58 39 51" fill="#6b4931" stroke="#322a20" stroke-width="2"/>
+<path d="M50 44L61 42 64 56 52 59Z" fill="#9d6a36" stroke="#473524" stroke-width="3"/>
+<path d="M53 47L60 46 61 52 54 54Z" fill="#f3cd71"/>
+<rect x="22" y="61" width="22" height="5" fill="#513b2a"/>
+</g>
+<g transform="translate(128 0)">
+<ellipse cx="32" cy="75" rx="19" ry="4" fill="#081911" opacity=".6"/>
+<path d="M22 70L23 43 28 34 39 34 45 45 45 70Z" fill="#6a4930" stroke="#322a20" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 42 70 22 70Z" fill="#a96b35"/>
+<path d="M25 19L28 10 41 10 44 30 37 39 28 37 23 29Z" fill="#73a75a" stroke="#284b31" stroke-width="3"/>
+<path d="M24 21L5 12 24 31ZM43 21L61 12 44 31Z" fill="#659850" stroke="#284b31" stroke-width="3"/>
+<path d="M25 14L29 6 40 6 45 16 39 19 29 19Z" fill="#9d593c"/>
+<path d="M28 27L31 28M38 27L41 28" stroke="#ffe078" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#25442e" stroke-width="2" fill="none"/>
+<path d="M22 43L4 51 9 61 28 51M43 43L54 55 49 62 39 51" fill="#6b4931" stroke="#322a20" stroke-width="2"/>
+<path d="M48 44L59 42 62 56 50 59Z" fill="#9d6a36" stroke="#473524" stroke-width="3"/>
+<path d="M51 47L58 46 59 52 52 54Z" fill="#f3cd71"/>
+<rect x="22" y="61" width="22" height="5" fill="#513b2a"/>
+</g>
+<g transform="translate(192 0)">
+<ellipse cx="32" cy="75" rx="19" ry="4" fill="#081911" opacity=".6"/>
+<path d="M22 70L23 43 28 34 39 34 45 45 45 70Z" fill="#6a4930" stroke="#322a20" stroke-width="3"/>
+<path d="M23 45L32 52 41 45 42 70 22 70Z" fill="#a96b35"/>
+<path d="M25 19L28 10 41 10 44 30 37 39 28 37 23 29Z" fill="#73a75a" stroke="#284b31" stroke-width="3"/>
+<path d="M24 21L5 12 24 31ZM43 21L61 12 44 31Z" fill="#659850" stroke="#284b31" stroke-width="3"/>
+<path d="M25 14L29 6 40 6 45 16 39 19 29 19Z" fill="#9d593c"/>
+<path d="M28 27L31 28M38 27L41 28" stroke="#ffe078" stroke-width="3"/>
+<path d="M29 34L34 36 38 33" stroke="#25442e" stroke-width="2" fill="none"/>
+<path d="M22 43L11 58 16 64 28 51M43 43L54 55 49 62 39 51" fill="#6b4931" stroke="#322a20" stroke-width="2"/>
+<path d="M48 44L59 42 62 56 50 59Z" fill="#9d6a36" stroke="#473524" stroke-width="3"/>
+<path d="M51 47L58 46 59 52 52 54Z" fill="#f3cd71"/>
+<rect x="22" y="61" width="22" height="5" fill="#513b2a"/>
+</g></svg>
