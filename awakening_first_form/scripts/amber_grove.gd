@@ -236,6 +236,7 @@ func _create_resource_nodes() -> void:
 	for data in nodes:
 		var node := Node2D.new()
 		node.name = "AmberResource_%s" % str(data["kind"])
+		node.add_to_group("amber_resources")
 		node.position = data["position"]
 		node.z_index = 1
 		node.set_meta("resource_kind", str(data["kind"]))
