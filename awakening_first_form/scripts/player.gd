@@ -8,9 +8,13 @@ signal skill_cooldown_changed(slot: int, remaining: float, total: float)
 signal shield_state_changed(active: bool)
 signal died
 signal attacked(origin: Vector2, direction: Vector2)
+signal mana_changed(current_mana: float, maximum_mana: float)
+signal element_changed(element_name: String)
 
 const WATER_BOLT_SCRIPT: Script = preload("res://scripts/water_bolt.gd")
 const BURST_EFFECT_SCRIPT: Script = preload("res://scripts/ability_effect.gd")
+const PREDATOR_VORTEX_SCRIPT: Script = preload("res://scripts/predator_vortex.gd")
+const ELEMENTAL_BOLT_SCRIPT: Script = preload("res://scripts/elemental_bolt.gd")
 
 @export var move_speed: float = 175.0
 @export var sprint_multiplier: float = 1.65
@@ -22,6 +26,13 @@ const BURST_EFFECT_SCRIPT: Script = preload("res://scripts/ability_effect.gd")
 @onready var sprite: Sprite2D = $Sprite2D
 
 var health: int = 100
+var mana: float = 100.0
+var max_mana: float = 100.0
+var mana_regen_rate: float = 4.0
+var known_elements: Array[String] = ["water"]
+var current_element: String = "water"
+var monster_roster: Dictionary = {}
+var construction_progress: int = 0
 var player_name: String = "Путник"
 var dragon_absorbed: bool = false
 var world_location: String = "forest"
@@ -63,13 +74,16 @@ var _is_moving: bool = false
 var _is_sprinting: bool = false
 var _anim_time: float = 0.0
 var _shield_timer: float = 0.0
-var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0]
+var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _mana_emit_timer: float = 0.0
+var _slow_timer: float = 0.0
 
 const MOUSE_AIM_DEADZONE: float = 8.0
 const ATTACK_CONE_DOT: float = 0.57
 const SPRINT_STAMINA_DRAIN: float = 34.0
 const STAMINA_REGEN: float = 24.0
-const SKILL_COOLDOWNS: Array[float] = [3.0, 7.0, 12.0]
+const SKILL_COOLDOWNS: Array[float] = [3.0, 7.0, 12.0, 16.0]
+const SKILL_MANA_COSTS: Array[float] = [8.0, 18.0, 22.0, 30.0]
 const SHIELD_DURATION: float = 4.5
 
 func _ready() -> void:
@@ -86,8 +100,9 @@ func _ready() -> void:
 	_emit_stats()
 	_emit_progression()
 	stamina_changed.emit(stamina, max_stamina, false)
-	for slot in range(3):
+	for slot in range(SKILL_COOLDOWNS.size()):
 		skill_cooldown_changed.emit(slot, 0.0, SKILL_COOLDOWNS[slot])
+	mana_changed.emit(mana, max_mana)
 
 func _ensure_input_actions() -> void:
 	_add_physical_key("move_up", KEY_W)
@@ -123,6 +138,13 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	if _slow_timer > 0.0:
+		_slow_timer = maxf(0.0, _slow_timer - delta)
+	mana = minf(max_mana, mana + mana_regen_rate * delta)
+	_mana_emit_timer += delta
+	if _mana_emit_timer >= 0.25:
+		_mana_emit_timer = 0.0
+		mana_changed.emit(mana, max_mana)
 	for slot in range(_skill_cooldowns.size()):
 		if _skill_cooldowns[slot] > 0.0:
 			_skill_cooldowns[slot] = maxf(0.0, _skill_cooldowns[slot] - delta)
@@ -168,6 +190,8 @@ func _physics_process(delta: float) -> void:
 	if screen_direction.length_squared() > 0.001:
 		screen_direction = screen_direction.normalized()
 		var actual_speed := move_speed * (sprint_multiplier if _is_sprinting else 1.0)
+		if _slow_timer > 0.0:
+			actual_speed *= 0.62
 		velocity = screen_direction * actual_speed
 	else:
 		velocity = Vector2.ZERO
@@ -186,13 +210,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		match key:
 			KEY_1:
 				_cast_active_skill(0)
-				get_viewport().set_input_as_handled()
+				_mark_player_input_handled()
 			KEY_2:
 				_cast_active_skill(1)
-				get_viewport().set_input_as_handled()
+				_mark_player_input_handled()
 			KEY_3:
 				_cast_active_skill(2)
-				get_viewport().set_input_as_handled()
+				_mark_player_input_handled()
+			KEY_4:
+				_cast_active_skill(3)
+				_mark_player_input_handled()
+			KEY_C:
+				cycle_element()
+				_mark_player_input_handled()
 		return
 
 	if _attack_timer > 0.0:
@@ -203,7 +233,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mouse_offset.length() >= MOUSE_AIM_DEADZONE:
 			last_direction = mouse_offset.normalized()
 		_perform_attack()
-		get_viewport().set_input_as_handled()
+		_mark_player_input_handled()
+
+func _mark_player_input_handled() -> void:
+	var input_viewport := get_viewport()
+	if is_instance_valid(input_viewport):
+		input_viewport.set_input_as_handled()
 
 func _process(delta: float) -> void:
 	_anim_time += delta
@@ -249,29 +284,106 @@ func use_active_skill(slot: int) -> void:
 func _cast_active_skill(slot: int) -> void:
 	if slot < 0 or slot >= _skill_cooldowns.size() or _skill_cooldowns[slot] > 0.0:
 		return
+	if slot == 3 and not predator_unlocked:
+		return
+	if not spend_mana(SKILL_MANA_COSTS[slot]):
+		return
 	var mouse_offset := get_global_mouse_position() - global_position
 	if mouse_offset.length() >= MOUSE_AIM_DEADZONE:
 		last_direction = mouse_offset.normalized()
 	match slot:
 		0:
-			_cast_water_bolt()
+			_cast_elemental_bolt()
 		1:
 			_cast_slime_burst()
 		2:
 			_cast_bubble_shield()
+		3:
+			_cast_predator()
 	_skill_cooldowns[slot] = SKILL_COOLDOWNS[slot]
 	skill_cooldown_changed.emit(slot, _skill_cooldowns[slot], SKILL_COOLDOWNS[slot])
 	AudioManager.play_attack()
 
-func _cast_water_bolt() -> void:
+func _cast_elemental_bolt() -> void:
 	var bolt := Node2D.new()
-	bolt.set_script(WATER_BOLT_SCRIPT)
-	var bolt_damage := float(attack_damage) * (2.0 if water_mastery else 1.5)
+	bolt.set_script(ELEMENTAL_BOLT_SCRIPT)
+	var bolt_damage := float(attack_damage) * (2.0 if water_mastery and current_element == "water" else 1.5)
 	if evolution_stage >= 1:
 		bolt_damage *= 1.2
-	bolt.call("configure", last_direction, maxi(18, roundi(bolt_damage)))
+	bolt.call("configure", current_element, last_direction, maxi(18, roundi(bolt_damage)))
 	bolt.global_position = global_position + last_direction * 24.0
 	get_parent().add_child(bolt)
+
+func _cast_predator() -> void:
+	var effect := Node2D.new()
+	effect.set_script(PREDATOR_VORTEX_SCRIPT)
+	effect.global_position = global_position
+	get_parent().add_child(effect)
+	var consumed_count := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or not enemy.has_method("take_elemental_damage"):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		var distance := offset.length()
+		if distance <= 188.0:
+			if enemy.has_method("apply_knockback") and distance > 0.01:
+				enemy.apply_knockback(-offset.normalized(), 390.0)
+			enemy.take_elemental_damage(maxi(24, roundi(float(attack_damage) * 2.15)), "dark")
+			if int(enemy.get("health")) <= 0:
+				consumed_count += 1
+	if consumed_count > 0:
+		mana = minf(max_mana, mana + float(consumed_count) * 6.0)
+		mana_changed.emit(mana, max_mana)
+
+func spend_mana(amount: float) -> bool:
+	if amount <= 0.0:
+		return true
+	if mana + 0.001 < amount:
+		return false
+	mana = maxf(0.0, mana - amount)
+	mana_changed.emit(mana, max_mana)
+	return true
+
+func cycle_element() -> void:
+	if known_elements.is_empty():
+		known_elements = ["water"]
+	var current_index: int = known_elements.find(current_element)
+	current_element = known_elements[(current_index + 1) % known_elements.size()]
+	element_changed.emit(current_element)
+
+func unlock_element(element_name: String) -> bool:
+	var available_elements: Array[String] = ["water", "fire", "earth", "wind", "light", "dark"]
+	if not available_elements.has(element_name) or known_elements.has(element_name):
+		return false
+	known_elements.append(element_name)
+	current_element = element_name
+	element_changed.emit(current_element)
+	return true
+
+func apply_slow(duration: float) -> void:
+	_slow_timer = maxf(_slow_timer, duration)
+
+func awaken_goblin(resident_id: String, chosen_name: String, profession: String) -> bool:
+	var clean_name := chosen_name.strip_edges()
+	if resident_id.is_empty() or clean_name.length() < 2 or clean_name.length() > 16:
+		return false
+	if monster_roster.has(resident_id) or not spend_mana(30.0):
+		return false
+	monster_roster[resident_id] = {
+		"name": clean_name,
+		"form": "hobgoblin",
+		"profession": profession
+	}
+	_emit_progression()
+	return true
+
+func has_hobgoblin_builder() -> bool:
+	for resident_data in monster_roster.values():
+		if resident_data is Dictionary and str(resident_data.get("form", "")) == "hobgoblin":
+			if str(resident_data.get("profession", "")) in ["плотник", "строитель"]:
+				return true
+	return false
+
 
 func _cast_slime_burst() -> void:
 	var effect := Node2D.new()
@@ -424,6 +536,16 @@ func unlock_skill(skill_id: String) -> bool:
 				return false
 			gluttony_unlocked = true
 			skill_points -= 2
+		"fire_affinity":
+			if not unlock_element("fire"): return false
+		"earth_affinity":
+			if not unlock_element("earth"): return false
+		"wind_affinity":
+			if not unlock_element("wind"): return false
+		"light_affinity":
+			if not unlock_element("light"): return false
+		"dark_affinity":
+			if not unlock_element("dark"): return false
 		_:
 			return false
 	skill_points -= 1
@@ -465,6 +587,12 @@ func export_save_data() -> Dictionary:
 		"attack_damage": attack_damage,
 		"move_speed": move_speed,
 		"gel_count": gel_count,
+		"mana": mana,
+		"max_mana": max_mana,
+		"known_elements": known_elements.duplicate(),
+		"current_element": current_element,
+		"monster_roster": monster_roster.duplicate(true),
+		"construction_progress": construction_progress,
 		"skill_points": skill_points,
 		"unlocked_skills": unlocked_skills.duplicate(),
 		"wood_count": wood_count,
@@ -508,6 +636,22 @@ func import_save_data(data: Dictionary) -> void:
 	attack_damage = maxi(1, int(data.get("attack_damage", attack_damage)))
 	move_speed = maxf(1.0, float(data.get("move_speed", move_speed)))
 	gel_count = maxi(0, int(data.get("gel_count", 0)))
+	max_mana = maxf(40.0, float(data.get("max_mana", 100.0)))
+	mana = clampf(float(data.get("mana", max_mana)), 0.0, max_mana)
+	known_elements.clear()
+	var saved_elements: Variant = data.get("known_elements", ["water"])
+	if saved_elements is Array:
+		for element in saved_elements:
+			if str(element) in ["water", "fire", "earth", "wind", "light", "dark"] and not known_elements.has(str(element)):
+				known_elements.append(str(element))
+	if known_elements.is_empty():
+		known_elements.append("water")
+	current_element = str(data.get("current_element", "water"))
+	if not known_elements.has(current_element):
+		current_element = known_elements[0]
+	var saved_roster: Variant = data.get("monster_roster", {})
+	monster_roster = saved_roster.duplicate(true) if saved_roster is Dictionary else {}
+	construction_progress = clampi(int(data.get("construction_progress", 0)), 0, 3)
 	skill_points = maxi(0, int(data.get("skill_points", 0)))
 	unlocked_skills.clear()
 	var saved_skills: Variant = data.get("unlocked_skills", [])
@@ -533,7 +677,9 @@ func import_save_data(data: Dictionary) -> void:
 	world_time_seconds = fposmod(maxf(0.0, float(data.get("world_time_seconds", 80.0))), 240.0)
 	market_supply_quest = clampi(int(data.get("market_supply_quest", 0)), 0, 2)
 	great_sage_unlocked = bool(data.get("great_sage_unlocked", false))
-	predator_unlocked = bool(data.get("predator_unlocked", false))
+	predator_unlocked = bool(data.get("predator_unlocked", true))
+	if int(data.get("save_version", 1)) < 8:
+		predator_unlocked = true
 	gluttony_unlocked = bool(data.get("gluttony_unlocked", false))
 	guardian_defeated = bool(data.get("guardian_defeated", false))
 	has_camp = bool(data.get("has_camp", false))
@@ -544,7 +690,13 @@ func import_save_data(data: Dictionary) -> void:
 	regeneration_core = bool(data.get("regeneration_core", false))
 	_is_alive = health > 0
 	stamina = max_stamina
+	_slow_timer = 0.0
 	_apply_form_appearance()
 	_emit_stats()
 	_emit_progression()
 	stamina_changed.emit(stamina, max_stamina, false)
+	mana_changed.emit(mana, max_mana)
+	element_changed.emit(current_element)
+	for slot in range(_skill_cooldowns.size()):
+		_skill_cooldowns[slot] = 0.0
+		skill_cooldown_changed.emit(slot, 0.0, SKILL_COOLDOWNS[slot])
