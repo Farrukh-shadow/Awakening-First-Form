@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Awakening: First Form"
-config/description="A pixel-art action RPG with two locations, named villagers, daily routines, quests, mini-maps and evolving monsters."
-config/version="0.10.0"
+config/description="An elemental pixel-art RPG with a goblin settlement, mana, Predator, and three distinct biomes."
+config/version="0.11.0"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
