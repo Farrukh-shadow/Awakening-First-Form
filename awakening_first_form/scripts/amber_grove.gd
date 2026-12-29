@@ -109,6 +109,7 @@ func _create_player_and_hud() -> void:
 	add_child(_hud)
 
 	_player = PLAYER_SCENE.instantiate() as SlimePlayer
+	_player.world_location = "amber_grove"
 	_player.position = Vector2(2048.0, 1780.0)
 	_player.stats_changed.connect(Callable(_hud, "update_stats"))
 	_player.stamina_changed.connect(Callable(_hud, "update_stamina"))
@@ -116,6 +117,10 @@ func _create_player_and_hud() -> void:
 	_player.shield_state_changed.connect(Callable(_hud, "update_shield_state"))
 	_player.died.connect(Callable(_hud, "show_game_over"))
 	add_child(_player)
+	var amber_camera := _player.get_node_or_null("Camera2D") as Camera2D
+	if amber_camera != null:
+		amber_camera.limit_right = 4096
+		amber_camera.limit_bottom = 2304
 	_hud.call("set_player", _player)
 
 func _restore_saved_game_if_requested() -> void:
@@ -127,7 +132,6 @@ func _restore_saved_game_if_requested() -> void:
 		return
 	if is_instance_valid(_player):
 		_player.import_save_data(save_data)
-		_player.world_location = "crystal_cavern"
 		_player.world_location = "amber_grove"
 		var amber_camera := _player.get_node_or_null("Camera2D") as Camera2D
 		if amber_camera != null:
@@ -201,8 +205,8 @@ func _try_exit_grove() -> void:
 	_player.global_position = _player.return_position
 	if not SaveManager.save_game(_player.export_save_data()):
 		_player.global_position = cave_position
-		_player.world_location = "crystal_cavern"
-		_show_notice("Не удалось сохранить выход из пещеры.")
+		_player.world_location = "amber_grove"
+		_show_notice("Не удалось сохранить выход из Янтарной рощи.")
 		return
 
 	SaveManager.load_requested = true
@@ -210,9 +214,9 @@ func _try_exit_grove() -> void:
 	if change_error != OK:
 		SaveManager.load_requested = false
 		_player.global_position = cave_position
-		_player.world_location = "crystal_cavern"
+		_player.world_location = "amber_grove"
 		SaveManager.save_game(_player.export_save_data())
-		push_error("Не удалось вернуться в лес: %s" % error_string(change_error))
+		push_error("Не удалось вернуться из Янтарной рощи: %s" % error_string(change_error))
 		_show_notice("Не удалось открыть лесную локацию.")
 
 func _create_resource_nodes() -> void:
