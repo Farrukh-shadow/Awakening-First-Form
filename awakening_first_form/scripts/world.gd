@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 		return
 	var spawn_points: Array[Vector2] = [
 		Vector2(690, 680), Vector2(2410, 680), Vector2(2200, 820),
-		Vector2(820, 1170), Vector2(1930, 1300), Vector2(1170, 570)
+		Vector2(650, 950), Vector2(1930, 1300), Vector2(1170, 570)
 	]
 	var kinds: Array[String] = ["forest_slime", "moss_wolf", "spore_shroom", "thorn_beetle"]
 	var pos: Vector2 = spawn_points[_spawn_round % spawn_points.size()]
@@ -132,7 +132,7 @@ func _spawn_enemies() -> void:
 		{"kind": "thorn_beetle", "pos": Vector2(780, 600)},
 		{"kind": "thorn_beetle", "pos": Vector2(2200, 1250)},
 		{"kind": "thorn_beetle", "pos": Vector2(2510, 710)},
-		{"kind": "thorn_beetle", "pos": Vector2(850, 1250)},
+		{"kind": "thorn_beetle", "pos": Vector2(700, 1150)},
 		{"kind": "forest_slime", "pos": Vector2(550, 690)},
 		{"kind": "forest_slime", "pos": Vector2(2620, 1040)},
 		{"kind": "moss_wolf", "pos": Vector2(1740, 1510)},
@@ -153,7 +153,7 @@ func _spawn_trees() -> void:
 		Vector2(2300, 1230), Vector2(1140, 1390), Vector2(920, 850), Vector2(1850, 520),
 		Vector2(2280, 1010), Vector2(1380, 1490), Vector2(780, 600), Vector2(2200, 1250),
 		Vector2(2510, 710), Vector2(850, 1250), Vector2(550, 690), Vector2(2620, 1040),
-		Vector2(600, 1120), Vector2(2100, 500), Vector2(2700, 840), Vector2(1740, 1510), Vector2(2480, 1030), Vector2(2480, 1100), Vector2(2550, 1100), Vector2(2700, 800)
+		Vector2(600, 1120), Vector2(2100, 500), Vector2(2700, 840), Vector2(1740, 1510), Vector2(2480, 1030), Vector2(2480, 1100), Vector2(2550, 1100), Vector2(2700, 800), Vector2(1020, 1240)
 	]
 	var created := 0
 	var attempts := 0
