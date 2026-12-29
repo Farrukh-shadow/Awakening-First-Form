@@ -708,6 +708,7 @@ func _show_progression(tab: String) -> void:
 		progression_content.add_child(gel_row)
 		progression_content.add_child(_new_label("Мана: %.0f / %.0f" % [_player.mana, _player.max_mana], 15, Color(0.68, 0.78, 1.0)))
 		progression_content.add_child(_new_label("Древесина: %d    Камень: %d    Магические ядра: %d" % [_player.wood_count, _player.stone_count, _player.arcane_cores], 13, Color(0.75, 0.87, 0.77)))
+		progression_content.add_child(_new_label("Огненные ядра: %d" % _player.ember_cores, 13, Color(1.0, 0.70, 0.40)))
 		progression_content.add_child(_new_label("Открытые стихии: %s" % ", ".join(_element_name(str(element)) for element in _player.known_elements), 13, Color(0.75, 0.87, 0.77)))
 	else:
 		var active_heading := _new_label("АКТИВНЫЕ НАВЫКИ", 14, Color(0.72, 0.94, 0.82))
