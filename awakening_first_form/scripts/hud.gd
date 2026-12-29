@@ -7,6 +7,9 @@ var health_bar: ProgressBar
 var xp_bar: ProgressBar
 var stamina_bar: ProgressBar
 var stamina_label: Label
+var mana_bar: ProgressBar
+var mana_label: Label
+var element_label: Label
 var status_label: Label
 var skill_slot_labels: Array[TextureRect] = []
 var skill_slot_cooldown_labels: Array[Label] = []
@@ -36,11 +39,12 @@ var _clock_refresh_timer: float = 0.0
 const UI_ICON_WATER: Texture2D = preload("res://assets/ui/skill_water.png")
 const UI_ICON_BURST: Texture2D = preload("res://assets/ui/skill_burst.png")
 const UI_ICON_SHIELD: Texture2D = preload("res://assets/ui/skill_shield.png")
+const UI_ICON_PREDATOR: Texture2D = preload("res://assets/ui/skill_predator.svg")
 const UI_ICON_BAG: Texture2D = preload("res://assets/ui/inventory_bag.png")
 const UI_ICON_SKILL_TREE: Texture2D = preload("res://assets/ui/skill_tree.png")
 const UI_ICON_MENU: Texture2D = preload("res://assets/ui/menu_icon.png")
 const UI_ICON_PORTRAIT: Texture2D = preload("res://assets/ui/slime_portrait.png")
-const UI_SKILL_ICONS: Array[Texture2D] = [UI_ICON_WATER, UI_ICON_BURST, UI_ICON_SHIELD]
+const UI_SKILL_ICONS: Array[Texture2D] = [UI_ICON_WATER, UI_ICON_BURST, UI_ICON_SHIELD, UI_ICON_PREDATOR]
 const SETTINGS_RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900)]
 
 func _ready() -> void:
@@ -64,10 +68,17 @@ func set_player(player: SlimePlayer) -> void:
 		_player.skill_cooldown_changed.connect(update_skill_cooldown)
 	if not _player.shield_state_changed.is_connected(update_shield_state):
 		_player.shield_state_changed.connect(update_shield_state)
+	if not _player.mana_changed.is_connected(update_mana):
+		_player.mana_changed.connect(update_mana)
+	if not _player.element_changed.is_connected(update_element):
+		_player.element_changed.connect(update_element)
 	_on_progression_changed(_player.gel_count, _player.skill_points, _player.unlocked_skills)
 	update_stamina(_player.stamina, _player.max_stamina, false)
-	for slot in range(3):
-		update_skill_cooldown(slot, _player.get_skill_cooldown(slot), [3.0, 7.0, 12.0][slot])
+	update_mana(_player.mana, _player.max_mana)
+	update_element(_player.current_element)
+	var cooldown_totals: Array[float] = [3.0, 7.0, 12.0, 16.0]
+	for slot in range(cooldown_totals.size()):
+		update_skill_cooldown(slot, _player.get_skill_cooldown(slot), cooldown_totals[slot])
 
 func _build_hud() -> void:
 	var root := Control.new()
@@ -79,8 +90,8 @@ func _build_hud() -> void:
 	# Compact player card: portrait, level, HP, XP and stamina.
 	var profile_panel := PanelContainer.new()
 	profile_panel.position = Vector2(14, 14)
-	profile_panel.custom_minimum_size = Vector2(286, 88)
-	profile_panel.size = Vector2(286, 88)
+	profile_panel.custom_minimum_size = Vector2(286, 108)
+	profile_panel.size = Vector2(286, 108)
 	var profile_style := _make_panel_style(Color(0.018, 0.052, 0.045, 0.90))
 	profile_style.border_color = Color(0.35, 0.62, 0.48, 0.95)
 	profile_style.set_border_width_all(1)
@@ -149,13 +160,27 @@ func _build_hud() -> void:
 	var stamina_row := HBoxContainer.new()
 	stamina_row.add_theme_constant_override("separation", 5)
 	profile_info.add_child(stamina_row)
-	stamina_label = _new_label("SP", 8, Color(0.79, 0.94, 0.70))
-	stamina_label.custom_minimum_size.x = 48
+	stamina_label = _new_label("ВЫН", 8, Color(0.79, 0.94, 0.70))
+	stamina_label.custom_minimum_size.x = 38
 	stamina_row.add_child(stamina_label)
 	stamina_bar = _new_bar(Color(0.60, 0.86, 0.35), Vector2(0, 5))
 	stamina_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stamina_bar.tooltip_text = "Выносливость — расходуется при беге на Shift"
 	stamina_row.add_child(stamina_bar)
+
+	var mana_row := HBoxContainer.new()
+	mana_row.add_theme_constant_override("separation", 5)
+	profile_info.add_child(mana_row)
+	mana_label = _new_label("МАНА", 8, Color(0.70, 0.82, 1.0))
+	mana_label.custom_minimum_size.x = 38
+	mana_row.add_child(mana_label)
+	mana_bar = _new_bar(Color(0.48, 0.45, 0.92), Vector2(0, 5))
+	mana_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mana_bar.tooltip_text = "Мана расходуется на стихийные навыки и дарование имён гоблинам"
+	mana_row.add_child(mana_bar)
+	element_label = _new_label("ВОДА", 8, Color(0.66, 0.84, 1.0))
+	element_label.custom_minimum_size.x = 38
+	mana_row.add_child(element_label)
 
 	# Icon-only utility buttons at the upper-right corner.
 	var inventory_button := _make_corner_button(UI_ICON_BAG, Vector2(-176, 14), Vector2(-128, 62), "Сумка · I")
@@ -206,7 +231,7 @@ func _build_hud() -> void:
 
 	_build_skill_hotbar(root)
 
-	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар\nE собрать · F поговорить · N печать · B поселение · V эволюция · J гримуар", 9, Color(0.73, 0.83, 0.76))
+	var controls := _new_label("WASD ходьба · Shift бег · ЛКМ удар\nE собрать · F поговорить · 1–3 навыки · 4 Хищник · C стихия · B поселение", 9, Color(0.73, 0.83, 0.76))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.offset_left = 16
@@ -311,17 +336,22 @@ func _build_skill_hotbar(root: Control) -> void:
 	hotbar.anchor_right = 0.5
 	hotbar.anchor_top = 1.0
 	hotbar.anchor_bottom = 1.0
-	hotbar.offset_left = -108
+	hotbar.offset_left = -148
 	hotbar.offset_top = -82
-	hotbar.offset_right = 108
+	hotbar.offset_right = 148
 	hotbar.offset_bottom = -12
 	hotbar.add_theme_constant_override("separation", 8)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(hotbar)
 
-	var skill_names := ["Водный импульс", "Волна слизи", "Пузырный щит"]
-	var skill_hints := ["Снаряд по направлению курсора · перезарядка 3 сек.", "Круговая волна и отбрасывание врагов · 7 сек.", "Снижает получаемый урон на 65% · 12 сек."]
-	for i in range(3):
+	var skill_names: Array[String] = ["Стихийный снаряд", "Волна слизи", "Пузырный щит", "Хищник"]
+	var skill_hints: Array[String] = [
+		"Снаряд выбранной стихии · 8 маны · 3 сек.",
+		"Круговая волна и отбрасывание · 18 маны · 7 сек.",
+		"Снижает получаемый урон на 65% · 22 маны · 12 сек.",
+		"Фиолетовая воронка поглощения · 30 маны · 16 сек."
+	]
+	for i in range(4):
 		var panel := Button.new()
 		panel.name = "ActiveSkillButton%d" % (i + 1)
 		panel.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -401,6 +431,37 @@ func _use_hotbar_skill(slot: int) -> void:
 		_player = get_tree().get_first_node_in_group("player") as SlimePlayer
 	if _player != null and _player.has_method("use_active_skill"):
 		_player.use_active_skill(slot)
+
+func update_mana(current_mana: float, maximum_mana: float) -> void:
+	if mana_bar == null:
+		return
+	mana_bar.max_value = maximum_mana
+	mana_bar.value = current_mana
+	mana_label.text = "МАНА"
+	mana_label.tooltip_text = "Мана: %d / %d" % [roundi(current_mana), roundi(maximum_mana)]
+
+func update_element(element_name: String) -> void:
+	if element_label == null:
+		return
+	var labels := {
+		"water": "ВОДА",
+		"fire": "ОГОНЬ",
+		"earth": "ЗЕМЛЯ",
+		"wind": "ВЕТЕР",
+		"light": "СВЕТ",
+		"dark": "ТЬМА"
+	}
+	var colors := {
+		"water": Color(0.66, 0.84, 1.0),
+		"fire": Color(1.0, 0.57, 0.31),
+		"earth": Color(0.75, 0.83, 0.48),
+		"wind": Color(0.57, 0.94, 0.83),
+		"light": Color(1.0, 0.89, 0.52),
+		"dark": Color(0.82, 0.55, 1.0)
+	}
+	element_label.text = str(labels.get(element_name, "ВОДА"))
+	element_label.add_theme_color_override("font_color", colors.get(element_name, Color(0.66, 0.84, 1.0)))
+	element_label.tooltip_text = "Текущая стихия · C — переключить"
 
 func update_stamina(current_stamina: float, max_stamina: float, sprinting: bool) -> void:
 	if stamina_bar == null:
@@ -655,6 +716,7 @@ func _show_progression(tab: String) -> void:
 		_add_active_skill_card(active_row, UI_ICON_WATER, "1", "ВОДНЫЙ ИМПУЛЬС", "Снаряд по курсору · урон ×1,5.")
 		_add_active_skill_card(active_row, UI_ICON_BURST, "2", "ВОЛНА СЛИЗИ", "Круговая атака и отбрасывание.")
 		_add_active_skill_card(active_row, UI_ICON_SHIELD, "3", "ПУЗЫРНЫЙ ЩИТ", "Урон по тебе снижен на 65%.")
+		_add_active_skill_card(active_row, UI_ICON_PREDATOR, "4", "ХИЩНИК", "Стягивает врагов в тёмную воронку и поглощает их энергию.")
 		var points := _new_label("Свободные очки навыков: %d" % _player.skill_points, 15, Color(0.79, 0.95, 0.82))
 		progression_content.add_child(points)
 		_add_skill_row("strong_slime", "СИЛЬНЫЙ УДАР", "+8 к урону обычной атаки.")
