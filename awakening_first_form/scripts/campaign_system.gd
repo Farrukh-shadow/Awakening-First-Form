@@ -94,6 +94,36 @@ func _process(delta: float) -> void:
 		if _notification_timer <= 0.0 and is_instance_valid(_notification):
 			_notification.visible = false
 
+func _update_goblin_construction(delta: float) -> void:
+	if player == null or not player.has_camp or player.house_count >= 3 or not player.has_hobgoblin_builder():
+		_construction_timer = 0.0
+		return
+	_construction_timer += delta
+	_construction_notice_timer = maxf(0.0, _construction_notice_timer - delta)
+	if _construction_timer < 12.0:
+		return
+	_construction_timer = 0.0
+
+	if player.construction_progress <= 0:
+		if player.wood_count < 14 or player.stone_count < 5:
+			if _construction_notice_timer <= 0.0:
+				_show_notice("Хобгоблин-плотник ждёт 14 древесины и 5 камня для нового дома.")
+				_construction_notice_timer = 24.0
+			return
+		player.wood_count -= 14
+		player.stone_count -= 5
+		player.construction_progress = 1
+		_show_notice("Хобгоблин-плотник выровнял площадку и заложил фундамент.")
+	elif player.construction_progress == 1:
+		player.construction_progress = 2
+		_show_notice("Строитель поднял деревянный каркас будущего дома.")
+	else:
+		player.house_count = mini(3, player.house_count + 1)
+		player.construction_progress = 0
+		_show_notice("Дом готов! В деревне появится новый гоблин-житель.")
+	_refresh_village_visuals()
+	SaveManager.save_game(player.export_save_data())
+
 func is_modal_open() -> bool:
 	return is_instance_valid(_overlay) and _overlay.visible
 
@@ -910,10 +940,10 @@ func _open_settlement() -> void:
 	if player == null:
 		return
 	var tier := _settlement_tier()
-	_show_modal("ПОСЕЛЕНИЕ СЛИЗНЕЙ · %s" % tier, "Древесина: %d    Камень: %d    Гель: %d" % [player.wood_count, player.stone_count, player.gel_count])
-	_modal_content.add_child(_make_label("Строй здания, чтобы привлечь жителей и повысить уровень поселения. Постройки сохраняются между запусками игры.", 13))
+	_show_modal("ДЕРЕВНЯ ГОБЛИНОВ · %s" % tier, "Древесина: %d    Камень: %d    Мана: %.0f" % [player.wood_count, player.stone_count, player.mana])
+	_modal_content.add_child(_make_label("Строй жилища, чтобы привлечь гоблинов. Даруй имена за ману, пробуждай хобгоблинов и назначай им профессию. Хобгоблин-плотник сможет самостоятельно возводить следующий дом, если в запасах есть материалы.", 13))
 	_add_build_button("Разбить лагерь", "camp", 8, 4, not player.has_camp)
-	_add_build_button("Построить дом", "house", 14, 5, player.has_camp and player.house_count < 3)
+	_add_build_button("Построить жилище гоблинов", "house", 14, 5, player.has_camp and player.house_count < 3 and not player.has_hobgoblin_builder())
 	_add_build_button("Открыть мастерскую", "workshop", 22, 10, player.has_camp and player.house_count > 0 and not player.has_workshop)
 	_add_build_button("Построить сторожевую башню", "tower", 28, 14, player.has_workshop and not player.has_watchtower)
 	_modal_content.add_child(_make_button("ЗАКРЫТЬ", _close_modal))
@@ -947,9 +977,11 @@ func _build_structure(kind: String, wood_cost: int, stone_cost: int) -> void:
 func _building_title(kind: String) -> String:
 	match kind:
 		"camp":
-			return "Лагерь"
+			return "Стоянка племени"
 		"house":
-			return "Дом"
+			return "Жилище гоблинов"
+		"worksite":
+			return "Стройка хобгоблина"
 		"workshop":
 			return "Мастерская"
 		"tower":
@@ -960,11 +992,11 @@ func _building_title(kind: String) -> String:
 
 func _settlement_tier() -> String:
 	if player.has_camp and player.house_count >= 3 and player.has_workshop and player.has_watchtower:
-		return "ГОРОД"
+		return "ГОРОД МОНСТРОВ"
 	if player.has_camp and player.house_count >= 2 and player.has_workshop:
-		return "ДЕРЕВНЯ"
+		return "ДЕРЕВНЯ МОНСТРОВ"
 	if player.has_camp:
-		return "ЛАГЕРЬ"
+		return "СТОЯНКА ГОБЛИНОВ"
 	return "ДИКИЙ ЛЕС"
 
 func _refresh_village_visuals() -> void:
@@ -985,13 +1017,32 @@ func _refresh_village_visuals() -> void:
 		_add_building_visual("tower", base + Vector2(385, -35))
 	if player.has_camp and player.house_count >= 3 and player.has_workshop and player.has_watchtower:
 		_add_building_visual("town_hall", base + Vector2(480, 55))
+	if player.construction_progress > 0 and player.house_count < 3:
+		_add_building_visual("worksite", base + Vector2(74.0 * float(player.house_count + 1), -22.0 * float(player.house_count % 2)))
 	_sync_residents_to_housing()
 
 func _add_building_visual(kind: String, position_value: Vector2) -> void:
 	var building := Node2D.new()
 	building.position = position_value
 	building.z_index = 2
-	if kind == "camp":
+	if kind == "worksite":
+		var foundation := Polygon2D.new()
+		foundation.polygon = PackedVector2Array([Vector2(-28, 8), Vector2(-20, -4), Vector2(20, -4), Vector2(28, 8), Vector2(20, 15), Vector2(-20, 15)])
+		foundation.color = Color(0.48, 0.38, 0.28)
+		building.add_child(foundation)
+		for beam_x in [-20.0, 20.0]:
+			var upright := Polygon2D.new()
+			upright.polygon = PackedVector2Array([Vector2(beam_x - 2, 0), Vector2(beam_x - 2, -42), Vector2(beam_x + 2, -42), Vector2(beam_x + 2, 0)])
+			upright.color = Color(0.67, 0.43, 0.24)
+			building.add_child(upright)
+		var beam := Polygon2D.new()
+		beam.polygon = PackedVector2Array([Vector2(-24, -40), Vector2(-20, -45), Vector2(20, -45), Vector2(24, -40)])
+		beam.color = Color(0.78, 0.56, 0.32)
+		building.add_child(beam)
+		var canvas_label := _world_label("СТРОЙКА %d/3" % player.construction_progress, Color(1.0, 0.84, 0.53), 9)
+		canvas_label.position = Vector2(-46, -64)
+		building.add_child(canvas_label)
+	elif kind == "camp":
 		var shadow := Polygon2D.new()
 		shadow.polygon = PackedVector2Array([Vector2(-25, 8), Vector2(-18, -1), Vector2(18, -1), Vector2(25, 8), Vector2(16, 13), Vector2(-16, 13)])
 		shadow.color = Color(0.04, 0.07, 0.08, 0.75)
