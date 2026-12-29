@@ -390,24 +390,13 @@ func _create_gathering_nodes() -> void:
 		node.set_meta("interact_type", str(data["kind"]))
 		node.set_meta("amount", int(data["amount"]))
 		node.set_meta("active", true)
-		if str(data["kind"]) == "wood":
-			var log_a := Polygon2D.new()
-			log_a.polygon = PackedVector2Array([Vector2(-20,-2), Vector2(-16,-11), Vector2(16,-11), Vector2(21,-2), Vector2(17,7), Vector2(-16,7)])
-			log_a.color = Color(0.47, 0.27, 0.15)
-			node.add_child(log_a)
-			var log_b := Polygon2D.new()
-			log_b.polygon = PackedVector2Array([Vector2(-15,-12), Vector2(-11,-20), Vector2(17,-20), Vector2(20,-12)])
-			log_b.color = Color(0.62, 0.38, 0.21)
-			node.add_child(log_b)
-		elif str(data["kind"]) == "stone":
-			var rock := Polygon2D.new()
-			rock.polygon = PackedVector2Array([Vector2(-18,1), Vector2(-13,-12), Vector2(-4,-18), Vector2(12,-14), Vector2(19,0), Vector2(9,9), Vector2(-12,8)])
-			rock.color = Color(0.46, 0.53, 0.59)
-			node.add_child(rock)
-			var glint := Polygon2D.new()
-			glint.polygon = PackedVector2Array([Vector2(-8,-8), Vector2(-3,-14), Vector2(5,-11), Vector2(1,-5)])
-			glint.color = Color(0.73, 0.84, 0.92)
-			node.add_child(glint)
+		if str(data["kind"]) == "wood" or str(data["kind"]) == "stone":
+			var resource_sprite := Sprite2D.new()
+			resource_sprite.texture = WOOD_NODE_TEXTURE if str(data["kind"]) == "wood" else STONE_NODE_TEXTURE
+			resource_sprite.position = Vector2(0, -7)
+			resource_sprite.scale = Vector2(0.88, 0.88)
+			resource_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			node.add_child(resource_sprite)
 		else:
 			var crystal := Polygon2D.new()
 			crystal.polygon = PackedVector2Array([
@@ -424,6 +413,26 @@ func _create_gathering_nodes() -> void:
 			node.add_child(crystal_shine)
 		add_child(node)
 		_interactables.append(node)
+
+func _register_choppable_trees() -> void:
+	for tree_node in get_tree().get_nodes_in_group("choppable_trees"):
+		var tree := tree_node as Node2D
+		if tree == null:
+			continue
+		tree.set_meta("interact_type", "tree")
+		tree.set_meta("amount", 4)
+		tree.set_meta("active", true)
+		if not _interactables.has(tree):
+			_interactables.append(tree)
+	for rock_node in get_tree().get_nodes_in_group("choppable_rocks"):
+		var rock := rock_node as Node2D
+		if rock == null:
+			continue
+		rock.set_meta("interact_type", "stone")
+		rock.set_meta("amount", 2)
+		rock.set_meta("active", true)
+		if not _interactables.has(rock):
+			_interactables.append(rock)
 
 func _create_ruins_landmark() -> void:
 	var ruins := Node2D.new()
@@ -728,12 +737,14 @@ func _enter_crystal_cavern() -> void:
 		_show_notice("Не удалось открыть Кристальный грот.")
 
 func _gather_nearest() -> void:
-	var best := _nearest_interactable(["wood", "stone", "arcane_core"])
+	var best := _nearest_interactable(["tree", "wood", "stone", "arcane_core"])
 	if best == null:
 		_show_notice("Подойди к дереву, камню или магическому ядру и нажми E.")
 		return
 	var kind := str(best.get_meta("interact_type", ""))
 	match kind:
+		"tree":
+			_gather_node(best, "tree", "Древесина")
 		"wood":
 			_gather_node(best, "wood", "Древесина")
 		"stone":
@@ -743,11 +754,26 @@ func _gather_nearest() -> void:
 
 func _gather_node(node: Node2D, kind: String, label: String) -> void:
 	var amount := int(node.get_meta("amount", 1))
-	player.collect_material(kind, amount)
-	node.visible = false
+	var material_kind := "wood" if kind == "tree" else kind
+	player.collect_material(material_kind, amount)
 	node.set_meta("active", false)
 	_resource_timers[node.get_instance_id()] = 24.0
-	_show_notice("Получено: %s ×%d" % [label, amount])
+	if kind == "tree":
+		var tree_body := node.get_node_or_null("TreeBody") as StaticBody2D
+		if tree_body != null:
+			tree_body.collision_layer = 0
+			tree_body.collision_mask = 0
+		var fall_tween := create_tween()
+		fall_tween.set_parallel(true)
+		fall_tween.tween_property(node, "rotation", 0.95, 0.24)
+		fall_tween.tween_property(node, "modulate:a", 0.0, 0.24)
+		fall_tween.chain().tween_callback(func() -> void:
+			if is_instance_valid(node):
+				node.visible = false
+		)
+	else:
+		node.visible = false
+	_show_notice("Срублено дерево · древесина ×%d" % amount if kind == "tree" else "Получено: %s ×%d" % [label, amount])
 	if not SaveManager.save_game(player.export_save_data()):
 		_show_notice("Предмет собран, но сохранение не удалось.")
 
