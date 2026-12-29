@@ -94,7 +94,7 @@ func _ready() -> void:
 	_apply_form_appearance()
 	var camera := get_node_or_null("Camera2D") as Camera2D
 	if camera != null:
-		camera.limit_left = 0
+		camera.limit_left = -32
 		camera.limit_top = 0
 		camera.limit_right = 3072
 		camera.limit_bottom = 1800
@@ -624,6 +624,15 @@ func export_save_data() -> Dictionary:
 	}
 
 func import_save_data(data: Dictionary) -> void:
+	world_location = str(data.get("world_location", "forest"))
+	if world_location not in ["forest", "crystal_cavern", "amber_grove"]:
+		world_location = "forest"
+	var current_world_size := Vector2(3072.0, 1800.0)
+	if world_location == "amber_grove":
+		current_world_size = Vector2(4096.0, 2304.0)
+	if world_location == "crystal_cavern":
+		current_world_size = Vector2(3072.0, 1800.0)
+
 	var saved_position: Variant = data.get("player_position", [])
 	if saved_position is Array and saved_position.size() >= 2:
 		var restored_position := Vector2(float(saved_position[0]), float(saved_position[1]))
@@ -631,7 +640,13 @@ func import_save_data(data: Dictionary) -> void:
 		# into the expanded 3072x1800 world.
 		if int(data.get("save_version", 1)) < 3:
 			restored_position *= 2.0
-		global_position = Vector2(clampf(restored_position.x, 100.0, 2972.0), clampf(restored_position.y, 100.0, 1700.0))
+		global_position = Vector2(
+			clampf(restored_position.x, 100.0, current_world_size.x - 100.0),
+			clampf(restored_position.y, 100.0, current_world_size.y - 100.0)
+		)
+	var saved_return_position: Variant = data.get("return_position", [])
+	if saved_return_position is Array and saved_return_position.size() >= 2:
+		return_position = Vector2(float(saved_return_position[0]), float(saved_return_position[1]))
 	max_health = maxi(1, int(data.get("max_health", max_health)))
 	health = clampi(int(data.get("health", max_health)), 0, max_health)
 	level = maxi(1, int(data.get("level", level)))
@@ -673,12 +688,6 @@ func import_save_data(data: Dictionary) -> void:
 	if player_name.is_empty():
 		player_name = "Путник"
 	dragon_absorbed = bool(data.get("dragon_absorbed", story_stage >= 1))
-	world_location = str(data.get("world_location", "forest"))
-	if world_location != "crystal_cavern":
-		world_location = "forest"
-	var saved_return_position: Variant = data.get("return_position", [])
-	if saved_return_position is Array and saved_return_position.size() >= 2:
-		return_position = Vector2(float(saved_return_position[0]), float(saved_return_position[1]))
 	world_time_seconds = fposmod(maxf(0.0, float(data.get("world_time_seconds", 80.0))), 240.0)
 	market_supply_quest = clampi(int(data.get("market_supply_quest", 0)), 0, 2)
 	great_sage_unlocked = bool(data.get("great_sage_unlocked", false))
