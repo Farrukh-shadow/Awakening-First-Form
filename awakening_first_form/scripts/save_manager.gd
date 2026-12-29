@@ -134,6 +134,8 @@ func _migrate_save(source: Dictionary) -> Dictionary:
 		data["monster_roster"] = {}
 	if not data.has("construction_progress"):
 		data["construction_progress"] = 0
+	if not data.has("ember_cores"):
+		data["ember_cores"] = 0
 	if int(data.get("save_version", 1)) < 8:
 		data["predator_unlocked"] = true
 	return data
