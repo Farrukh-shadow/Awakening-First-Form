@@ -1,9 +1,12 @@
 extends Node2D
 
 const DRAGON_TEXTURE: Texture2D = preload("res://assets/characters/sealed_dragon.png")
-const ELDER_TEXTURE: Texture2D = preload("res://assets/characters/elder_npc_sheet.svg")
-const MERCHANT_TEXTURE: Texture2D = preload("res://assets/characters/merchant_npc_sheet.svg")
-const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/characters/blacksmith_npc_sheet.svg")
+const ELDER_TEXTURE: Texture2D = preload("res://assets/characters/goblin_elder_sheet.svg")
+const MERCHANT_TEXTURE: Texture2D = preload("res://assets/characters/goblin_trader_sheet.svg")
+const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/characters/goblin_smith_sheet.svg")
+const HOBGOBLIN_TEXTURE: Texture2D = preload("res://assets/characters/hobgoblin_sheet.svg")
+const WOOD_NODE_TEXTURE: Texture2D = preload("res://assets/items/wood_log_node.svg")
+const STONE_NODE_TEXTURE: Texture2D = preload("res://assets/items/stone_ore_node.svg")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/structures/house.svg")
 const WORKSHOP_TEXTURE: Texture2D = preload("res://assets/structures/workshop.svg")
 const TOWER_TEXTURE: Texture2D = preload("res://assets/structures/watchtower.svg")
@@ -33,6 +36,8 @@ var _resident_update_timer: float = 0.0
 var _notification_timer: float = 0.0
 var _notification: Label
 var _animation_clock: float = 0.0
+var _construction_timer: float = 0.0
+var _construction_notice_timer: float = 0.0
 
 func setup(player_ref: SlimePlayer) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -42,6 +47,7 @@ func setup(player_ref: SlimePlayer) -> void:
 		_create_dragon()
 	_create_elder()
 	_create_gathering_nodes()
+	_register_choppable_trees()
 	_create_ruins_landmark()
 	_create_cavern_portal()
 	_create_hud()
@@ -57,6 +63,7 @@ func _process(delta: float) -> void:
 		if _resident_update_timer >= 0.15:
 			_resident_update_timer = 0.0
 			_update_resident_routines()
+		_update_goblin_construction(delta)
 	for interactable in _interactables:
 		if not is_instance_valid(interactable):
 			continue
@@ -73,7 +80,13 @@ func _process(delta: float) -> void:
 			for node in _interactables:
 				if is_instance_valid(node) and node.get_instance_id() == int(instance_id):
 					node.visible = true
+					node.rotation = 0.0
+					node.modulate = Color.WHITE
 					node.set_meta("active", true)
+					var restored_body := node.get_node_or_null("TreeBody") as StaticBody2D
+					if restored_body != null:
+						restored_body.collision_layer = 1
+						restored_body.collision_mask = 1
 					break
 			_resource_timers.erase(instance_id)
 	if _notification_timer > 0.0:
