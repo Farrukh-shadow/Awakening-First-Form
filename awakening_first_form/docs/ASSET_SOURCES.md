@@ -2,7 +2,7 @@
 
 This document separates original art already included in the repository from public free packs that can be integrated in future map passes.
 
-## Original assets included in v0.9.0
+## Original assets included in v0.11.0
 
 These project-specific SVGs are included directly in the repository:
 
@@ -33,6 +33,27 @@ The creature sheets use four horizontal frames. NPC sheets have four idle poses.
 
 These original assets are part of Awakening: First Form and are not copied from the candidate packs below.
 
+## Original assets added in v0.11.0
+
+### Янтарная роща и ресурсы
+- `assets/environment/amber_grove_expanded.svg` — карта Янтарной рощи 4096×2304 с тёплой палитрой и отдельными тропами.
+- `assets/characters/ember_fox_sheet.svg` — Пепельная лисица.
+- `assets/characters/magma_slime_sheet.svg` — Магмовая слизь.
+- `assets/characters/flare_moth_sheet.svg` — Сумеречный мотылёк.
+- `assets/characters/ember_titan_sheet.svg` — Пламенный титан.
+- `assets/items/ember_core.svg` — огненное ядро.
+- `assets/items/wood_log_node.svg` и `assets/items/stone_ore_node.svg` — пиксельные узлы древесины и камня.
+
+### Поселение и магия
+- `assets/characters/goblin_elder_sheet.svg` — старейшина гоблинов.
+- `assets/characters/goblin_trader_sheet.svg` — торговец племени.
+- `assets/characters/goblin_smith_sheet.svg` — кузнец.
+- `assets/characters/hobgoblin_sheet.svg` — пробуждённый хобгоблин.
+- `assets/ui/skill_predator.svg` — иконка навыка «Хищник».
+- `assets/ui/skill_fire.svg` и `assets/ui/element_*.svg` — оригинальные иконки стихий.
+
+Эти файлы созданы для Awakening: First Form, а не взяты из сторонних наборов.
+
 ## Reviewed free packs (CC0)
 
 The official pack pages list the following licences and contents. These are recommended sources for expanding the world, not files bundled in the current build.
@@ -44,4 +65,4 @@ The official pack pages list the following licences and contents. These are reco
 
 ## Integration note
 
-The v0.9.0 forest and cavern terrain, tree, monster and NPC art currently used by the game is original SVG art made for this repository. The third-party packs above have been researched and licence-checked, but their ZIP archives have **not** been imported into the project yet. This avoids silently mixing a top-down tile set with the current angled/isometric-style map before its tile scale, grid and art palette have been aligned. Their sources are recorded here so they can be integrated as coherent forest, village and dungeon regions in a later pass.
+The v0.11.0 forest, cavern and Amber Grove terrain, tree, monster and NPC art currently used by the game is original SVG art made for this repository. The third-party packs above have been researched and licence-checked, but their ZIP archives have **not** been imported into the project yet. This avoids silently mixing a top-down tile set with the current angled/isometric-style map before its tile scale, grid and art palette have been aligned. Their sources are recorded here so they can be integrated as coherent forest, village and dungeon regions in a later pass.
