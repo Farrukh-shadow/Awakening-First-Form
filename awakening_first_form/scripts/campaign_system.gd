@@ -50,6 +50,7 @@ func setup(player_ref: SlimePlayer) -> void:
 	_register_choppable_trees()
 	_create_ruins_landmark()
 	_create_cavern_portal()
+	_create_amber_portal()
 	_create_hud()
 	_refresh_village_visuals()
 	if not player.intro_seen:
@@ -550,6 +551,55 @@ func _create_cavern_portal() -> void:
 	add_child(portal)
 	_interactables.append(portal)
 
+func _create_amber_portal() -> void:
+	var portal := Node2D.new()
+	portal.name = "AmberGrovePortal"
+	portal.position = Vector2(1020, 1240)
+	portal.z_index = 1
+	portal.add_to_group("campaign_interactables")
+	portal.set_meta("interact_type", "amber_portal")
+
+	var glow := Polygon2D.new()
+	glow.polygon = PackedVector2Array([
+		Vector2(-44, 5), Vector2(-38, -54), Vector2(-20, -90),
+		Vector2(0, -104), Vector2(20, -90), Vector2(38, -54),
+		Vector2(44, 5), Vector2(0, 24)
+	])
+	glow.color = Color(1.0, 0.39, 0.12, 0.30)
+	portal.add_child(glow)
+
+	var outer_ring := Polygon2D.new()
+	outer_ring.polygon = PackedVector2Array([
+		Vector2(-30, 7), Vector2(-27, -49), Vector2(-13, -75),
+		Vector2(0, -86), Vector2(13, -75), Vector2(27, -49),
+		Vector2(30, 7), Vector2(0, 20)
+	])
+	outer_ring.color = Color(0.98, 0.53, 0.19, 0.98)
+	portal.add_child(outer_ring)
+
+	var inner_opening := Polygon2D.new()
+	inner_opening.polygon = PackedVector2Array([
+		Vector2(-21, 5), Vector2(-19, -43), Vector2(-9, -64),
+		Vector2(0, -72), Vector2(9, -64), Vector2(19, -43),
+		Vector2(21, 5), Vector2(0, 14)
+	])
+	inner_opening.color = Color(0.13, 0.055, 0.035, 1.0)
+	portal.add_child(inner_opening)
+
+	var rune := Polygon2D.new()
+	rune.polygon = PackedVector2Array([
+		Vector2(0, -56), Vector2(8, -39), Vector2(0, -25),
+		Vector2(-8, -39)
+	])
+	rune.color = Color(1.0, 0.88, 0.52, 1.0)
+	portal.add_child(rune)
+
+	var label := _world_label("ЯНТАРНАЯ РОЩА · F", Color(1.0, 0.72, 0.42), 10)
+	label.position = Vector2(-82, -122)
+	portal.add_child(label)
+	add_child(portal)
+	_interactables.append(portal)
+
 func _create_hud() -> void:
 	_canvas = CanvasLayer.new()
 	_canvas.layer = 5
@@ -707,7 +757,7 @@ func _nearest_interactable(allowed_types: Array[String]) -> Node2D:
 	return best
 
 func _interact_nearest() -> void:
-	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith", "resident", "cave_portal"])
+	var best := _nearest_interactable(["dragon", "elder", "merchant", "blacksmith", "resident", "cave_portal", "amber_portal"])
 	if best == null:
 		_show_notice("Подойди к NPC и нажми F. Для сбора ресурсов используй E.")
 		return
@@ -728,6 +778,29 @@ func _interact_nearest() -> void:
 			_append_goblin_naming_controls(best)
 		"cave_portal":
 			_enter_crystal_cavern()
+		"amber_portal":
+			_enter_amber_grove()
+
+func _enter_amber_grove() -> void:
+	if player == null:
+		return
+	player.return_position = player.global_position
+	player.world_location = "amber_grove"
+	player.global_position = Vector2(2048.0, 1780.0)
+	if not SaveManager.save_game(player.export_save_data()):
+		player.world_location = "forest"
+		player.global_position = player.return_position
+		_show_notice("Не удалось сохранить переход в Янтарную рощу.")
+		return
+	SaveManager.load_requested = true
+	var change_error: Error = get_tree().change_scene_to_file("res://scenes/amber_grove.tscn")
+	if change_error != OK:
+		SaveManager.load_requested = false
+		player.world_location = "forest"
+		player.global_position = player.return_position
+		SaveManager.save_game(player.export_save_data())
+		push_error("Не удалось открыть Янтарную рощу: %s" % error_string(change_error))
+		_show_notice("Не удалось открыть Янтарную рощу.")
 
 func _talk_to_resident(resident: Node2D) -> void:
 	var resident_name := str(resident.get_meta("resident_name", "Житель"))
