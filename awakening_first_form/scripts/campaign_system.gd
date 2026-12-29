@@ -167,8 +167,8 @@ func _create_elder() -> void:
 	elder.set_meta("interact_type", "elder")
 	elder.set_meta("resident_id", "elder_eiren")
 	elder.set_meta("resident_role", "elder")
-	elder.set_meta("resident_name", "Эйрен")
-	elder.set_meta("profession", "старейшина")
+	elder.set_meta("resident_name", "Старый гоблин")
+	elder.set_meta("profession", "старейшина гоблинов")
 	elder.set_meta("home_position", Vector2(1490, 1140))
 	elder.set_meta("work_position", Vector2(1390, 1010))
 	elder.set_meta("leisure_position", Vector2(1450, 1150))
@@ -182,15 +182,17 @@ func _create_elder() -> void:
 	sprite.vframes = 1
 	sprite.set_meta("idle_base_y", sprite.position.y)
 	elder.add_child(sprite)
-	var label := _world_label("ЭЙРЕН · СТАРЕЙШИНА", Color(0.94, 0.82, 0.57), 10)
-	label.position = Vector2(-54, -90)
+	var label := _world_label("СТАРЕЙШИНА ГОБЛИНОВ", Color(0.94, 0.82, 0.57), 10)
+	label.name = "NameLabel"
+	label.position = Vector2(-66, -90)
 	elder.add_child(label)
 	add_child(elder)
 	_interactables.append(elder)
 	_resident_npcs.append(elder)
+	_apply_goblin_roster_identity(elder)
 
-	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "МИРА · ТОРГОВЕЦ", "merchant")
-	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "БРОНН · КУЗНЕЦ", "blacksmith")
+	_create_villager_npc("VillageMerchantNPC", Vector2(1570, 1050), MERCHANT_TEXTURE, "Гоблин-торговец", "merchant")
+	_create_villager_npc("VillageBlacksmithNPC", Vector2(1700, 1085), BLACKSMITH_TEXTURE, "Гоблин-кузнец", "blacksmith")
 
 func _create_villager_npc(node_name: String, world_position: Vector2, texture: Texture2D, display_name: String, interaction_type: String) -> Node2D:
 	var npc := Node2D.new()
@@ -202,7 +204,8 @@ func _create_villager_npc(node_name: String, world_position: Vector2, texture: T
 	npc.set_meta("resident_id", node_name)
 	npc.set_meta("resident_role", interaction_type)
 	npc.set_meta("resident_name", display_name)
-	npc.set_meta("profession", interaction_type)
+	var default_professions := {"merchant": "торговец", "blacksmith": "кузнец", "resident": "житель племени"}
+	npc.set_meta("profession", str(default_professions.get(interaction_type, interaction_type)))
 	npc.set_meta("home_position", world_position + Vector2(0, 55))
 	npc.set_meta("work_position", world_position)
 	npc.set_meta("leisure_position", Vector2(1450, 1150))
@@ -216,17 +219,79 @@ func _create_villager_npc(node_name: String, world_position: Vector2, texture: T
 	sprite.vframes = 1
 	sprite.set_meta("idle_base_y", sprite.position.y)
 	npc.add_child(sprite)
-	var label := _world_label(display_name, Color(0.86, 0.92, 0.99), 9)
-	label.position = Vector2(-44, -90)
+	var label := _world_label(display_name.to_upper(), Color(0.86, 0.92, 0.99), 9)
+	label.name = "NameLabel"
+	label.position = Vector2(-54, -90)
 	npc.add_child(label)
 	add_child(npc)
 	_interactables.append(npc)
 	_resident_npcs.append(npc)
+	_apply_goblin_roster_identity(npc)
 	return npc
 
+func _apply_goblin_roster_identity(resident: Node2D) -> void:
+	if player == null or not is_instance_valid(resident):
+		return
+	var resident_id := str(resident.get_meta("resident_id", resident.name))
+	if not player.monster_roster.has(resident_id):
+		return
+	var record: Variant = player.monster_roster[resident_id]
+	if not record is Dictionary:
+		return
+	var chosen_name := str(record.get("name", "Безымянный"))
+	var profession := str(record.get("profession", resident.get_meta("profession", "житель племени")))
+	resident.set_meta("resident_name", chosen_name)
+	resident.set_meta("profession", profession)
+	resident.set_meta("hobgoblin_awakened", true)
+	var label := resident.get_node_or_null("NameLabel") as Label
+	if label != null:
+		label.text = "%s · ХОБГОБЛИН" % chosen_name.to_upper()
+		label.add_theme_color_override("font_color", Color(0.72, 0.96, 0.63))
+	var sprite := resident.get_node_or_null("Sprite2D") as Sprite2D
+	if sprite != null:
+		sprite.texture = HOBGOBLIN_TEXTURE
+		sprite.hframes = 4
+		sprite.vframes = 1
+		sprite.scale = Vector2(1.18, 1.18)
+		sprite.position = Vector2(0, -43)
+		sprite.set_meta("idle_base_y", sprite.position.y)
+
+func _append_goblin_naming_controls(resident: Node2D) -> void:
+	if player == null or not is_instance_valid(resident):
+		return
+	var resident_id := str(resident.get_meta("resident_id", resident.name))
+	if player.monster_roster.has(resident_id):
+		var record: Dictionary = player.monster_roster[resident_id]
+		_modal_content.add_child(_make_label("Имя даровано: %s · форма: ХОБГОБЛИН" % str(record.get("name", "")), 13, Color(0.70, 0.96, 0.65)))
+		return
+	_modal_content.add_child(_make_label("ПРОБУЖДЕНИЕ ИМЕНИ · 30 МАНЫ", 13, Color(0.74, 0.88, 1.0)))
+	_modal_content.add_child(_make_label("Даруй гоблину имя. Его тело изменится, он станет хобгоблином и сохранит свою профессию. Традиция племени говорит: имя дарует силу и ответственность.", 12, Color(0.80, 0.89, 0.84)))
+	var name_input := LineEdit.new()
+	name_input.placeholder_text = "Введи имя (2–16 символов)"
+	name_input.max_length = 16
+	name_input.custom_minimum_size.y = 38
+	_modal_content.add_child(name_input)
+	var name_button := _make_button("ДАРОВАТЬ ИМЯ · 30 МАНЫ", _awaken_named_goblin.bind(resident, name_input), player.mana < 30.0)
+	_modal_content.add_child(name_button)
+
+func _awaken_named_goblin(resident: Node2D, name_input: LineEdit) -> void:
+	if player == null or not is_instance_valid(resident):
+		return
+	var resident_id := str(resident.get_meta("resident_id", resident.name))
+	var chosen_name := name_input.text.strip_edges()
+	var profession := str(resident.get_meta("profession", "житель племени"))
+	if player.awaken_goblin(resident_id, chosen_name, profession):
+		_apply_goblin_roster_identity(resident)
+		SaveManager.save_game(player.export_save_data())
+		_show_notice("%s пробуждён как хобгоблин. Потрачено 30 маны." % chosen_name)
+		_close_modal()
+	else:
+		_show_notice("Нужно 30 маны и имя длиной от 2 до 16 символов. Этот гоблин уже мог получить имя.")
+
+
 func _create_housing_resident(index: int, home_position: Vector2) -> void:
-	var resident_names: Array[String] = ["Лина", "Торен", "Ивар"]
-	var resident_jobs: Array[String] = ["собирательница", "плотник", "курьер"]
+	var resident_names: Array[String] = ["Гоблин-собиратель", "Гоблин-плотник", "Гоблин-вестник"]
+	var resident_jobs: Array[String] = ["собиратель", "плотник", "курьер"]
 	var resident_roles: Array[String] = ["gatherer", "builder", "courier"]
 	var resident_textures: Array[Texture2D] = [MERCHANT_TEXTURE, BLACKSMITH_TEXTURE, ELDER_TEXTURE]
 	if index < 0 or index >= resident_names.size():
@@ -247,6 +312,7 @@ func _create_housing_resident(index: int, home_position: Vector2) -> void:
 	resident.set_meta("leisure_position", [
 		Vector2(1460, 1180), Vector2(1510, 1160), Vector2(1600, 1190)
 	][index])
+	_apply_goblin_roster_identity(resident)
 	_housing_residents.append(resident)
 
 func _sync_residents_to_housing() -> void:
