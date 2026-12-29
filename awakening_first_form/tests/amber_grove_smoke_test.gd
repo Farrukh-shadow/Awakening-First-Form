@@ -45,7 +45,7 @@ func _run_amber_grove_test() -> void:
 	var hud := get_tree().root.find_child("GameHUD", true, false) as CanvasLayer
 	var minimap := get_tree().root.find_child("AmberMinimap", true, false) as Control
 	var portal := get_tree().root.find_child("ForestReturnPortal", true, false) as Node2D
-	var resources := get_tree().root.find_children("AmberResource_*", "", true, false)
+	var resources := get_tree().get_nodes_in_group("amber_resources")
 	var enemies := get_tree().get_nodes_in_group("enemies")
 
 	if player == null or player.world_location != "amber_grove":
