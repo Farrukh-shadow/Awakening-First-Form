@@ -180,6 +180,10 @@ func _spawn_trees() -> void:
 		var tree := Node2D.new()
 		tree.position = candidate
 		tree.z_index = 0
+		tree.name = "ChoppableTree_%d" % created
+		tree.add_to_group("choppable_trees")
+		tree.set_meta("amount", 4)
+		tree.set_meta("active", true)
 		var tree_sprite := Sprite2D.new()
 		tree_sprite.texture = TREE_TEXTURES[_rng.randi_range(0, TREE_TEXTURES.size() - 1)]
 		tree_sprite.position = Vector2(0, -34)
@@ -187,6 +191,7 @@ func _spawn_trees() -> void:
 		tree_sprite.scale = Vector2.ONE * _rng.randf_range(0.72, 0.98)
 		tree.add_child(tree_sprite)
 		var body := StaticBody2D.new()
+		body.name = "TreeBody"
 		body.collision_layer = 1
 		body.collision_mask = 1
 		var collision := CollisionShape2D.new()
@@ -208,18 +213,21 @@ func _spawn_rocks_and_stumps() -> void:
 	]
 	for i in rock_positions.size():
 		var rock := Node2D.new()
+		rock.name = "ChoppableRock_%d" % i
 		rock.position = rock_positions[i]
-		var polygon := Polygon2D.new()
-		polygon.polygon = PackedVector2Array([
-			Vector2(-19, -3), Vector2(-14, -15), Vector2(-4, -20),
-			Vector2(12, -14), Vector2(20, -2), Vector2(13, 8), Vector2(-12, 8)
-		])
-		polygon.color = Color(0.26, 0.34, 0.29) if i % 2 == 0 else Color(0.35, 0.37, 0.29)
-		rock.add_child(polygon)
-		var highlight := Polygon2D.new()
-		highlight.polygon = PackedVector2Array([Vector2(-12, -5), Vector2(-8, -13), Vector2(0, -15), Vector2(5, -8)])
-		highlight.color = Color(0.48, 0.54, 0.38, 0.75)
-		rock.add_child(highlight)
+		rock.add_to_group("choppable_rocks")
+		rock.set_meta("amount", 2)
+		rock.set_meta("active", true)
+		var shadow := Polygon2D.new()
+		shadow.polygon = PackedVector2Array([Vector2(-24, 8), Vector2(-16, 1), Vector2(18, 1), Vector2(24, 8), Vector2(12, 13), Vector2(-14, 13)])
+		shadow.color = Color(0.05, 0.08, 0.07, 0.64)
+		rock.add_child(shadow)
+		var rock_sprite := Sprite2D.new()
+		rock_sprite.texture = preload("res://assets/items/stone_ore_node.svg")
+		rock_sprite.position = Vector2(0, -8)
+		rock_sprite.scale = Vector2(0.95, 0.95)
+		rock_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rock.add_child(rock_sprite)
 		add_child(rock)
 
 func _create_stream_edges() -> void:
